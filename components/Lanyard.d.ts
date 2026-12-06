@@ -3,6 +3,8 @@ import type { CSSProperties } from "react";
 export interface LanyardProps {
   frontImage?: string;
   backImage?: string;
+  backLines?: string[];
+  backTelegram?: string;
   imageFit?: "cover" | "contain";
   cardColor?: string;
   orientation?: "portrait" | "landscape";

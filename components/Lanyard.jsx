@@ -423,11 +423,102 @@ const drawFitted = (ctx, image, width, height, fit) => {
   ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
 };
 
-const paintFace = (canvas, image, color, fit) => {
+const paintFace = (canvas, image, color, fit, lines, telegram) => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.fillStyle = toCss(color);
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if ((Array.isArray(lines) && lines.length > 0) || telegram) {
+    const w = canvas.width;
+    const h = canvas.height;
+    const darkInk = luminance(color) > 0.5 ? '#111115' : '#f4f4f5';
+    const mutedInk = luminance(color) > 0.5 ? '#6b7280' : '#a1a1aa';
+    const ruleInk = luminance(color) > 0.5 ? 'rgba(17, 17, 21, 0.12)' : 'rgba(255, 255, 255, 0.16)';
+
+    // Draw centered larger black logo on pure white background
+    if (image) {
+      const maxW = w * 0.96;
+      const maxH = h * 0.52;
+      const scale = Math.min(maxW / image.width, maxH / image.height);
+      const dw = image.width * scale;
+      const dh = image.height * scale;
+      ctx.save();
+      ctx.filter = 'grayscale(1) invert(1) contrast(2.2) brightness(1.08)';
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.drawImage(image, (w - dw) / 2, h * 0.1 + (maxH - dh) / 2, dw, dh);
+      ctx.restore();
+    }
+
+    // Subtle divider
+    ctx.fillStyle = ruleInk;
+    ctx.fillRect(w * 0.24, h * 0.63, w * 0.52, 3);
+
+    // Contact label
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = mutedInk;
+    ctx.font = `600 ${Math.round(w * 0.032)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.fillText('CONTACT', w / 2, h * 0.68);
+
+    // Phone numbers
+    ctx.fillStyle = darkInk;
+    ctx.font = `700 ${Math.round(w * 0.052)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    (lines || []).forEach((line, idx) => {
+      ctx.fillText(String(line), w / 2, h * 0.745 + idx * (w * 0.078));
+    });
+
+    // Telegram handle with vector Telegram icon
+    if (telegram) {
+      const tgY = h * 0.895;
+      const fontSize = Math.round(w * 0.048);
+      ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      const textWidth = ctx.measureText(String(telegram)).width;
+      const iconSize = Math.round(w * 0.068);
+      const gap = Math.round(w * 0.022);
+      const totalWidth = iconSize + gap + textWidth;
+      const startX = (w - totalWidth) / 2;
+
+      // Telegram blue circle
+      const cx = startX + iconSize / 2;
+      const cy = tgY;
+      const r = iconSize / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#229ED9';
+      ctx.fill();
+
+      // White paper plane inside circle
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.48, cy + r * 0.02);
+      ctx.lineTo(cx + r * 0.44, cy - r * 0.36);
+      ctx.lineTo(cx + r * 0.24, cy + r * 0.44);
+      ctx.lineTo(cx - r * 0.05, cy + r * 0.16);
+      ctx.lineTo(cx - r * 0.48, cy + r * 0.02);
+      ctx.closePath();
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // Subtle inner fold
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.05, cy + r * 0.16);
+      ctx.lineTo(cx + r * 0.32, cy - r * 0.22);
+      ctx.lineTo(cx - r * 0.18, cy + r * 0.1);
+      ctx.closePath();
+      ctx.fillStyle = '#d2eaf7';
+      ctx.fill();
+      ctx.restore();
+
+      // Telegram username text
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = darkInk;
+      ctx.fillText(String(telegram), startX + iconSize + gap, tgY);
+    }
+    return;
+  }
+
   if (image) drawFitted(ctx, image, canvas.width, canvas.height, fit);
 };
 
@@ -704,6 +795,8 @@ const stepSimulation = (sim, dt, physics, time) => {
 const Lanyard = ({
   frontImage,
   backImage,
+  backLines,
+  backTelegram,
   imageFit = 'cover',
   cardColor = '#ffffff',
   orientation = 'portrait',
@@ -732,6 +825,8 @@ const Lanyard = ({
   settingsRef.current = {
     frontImage,
     backImage,
+    backLines,
+    backTelegram,
     imageFit: imageFit === 'contain' ? 'contain' : 'cover',
     cardColor,
     orientation: orientation === 'landscape' ? 'landscape' : 'portrait',
@@ -896,7 +991,7 @@ const Lanyard = ({
         backTexture.dispose();
       }
       paintFace(frontCanvas, images.front, color, s.imageFit);
-      paintFace(backCanvas, images.back || images.front, color, s.imageFit);
+      paintFace(backCanvas, images.back || images.front, color, s.imageFit, s.backLines, s.backTelegram);
       frontTexture.needsUpdate = true;
       backTexture.needsUpdate = true;
       start();
@@ -981,7 +1076,7 @@ const Lanyard = ({
           repaintStrap();
         });
       }
-      const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}`;
+      const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}|${JSON.stringify(s.backLines || [])}|${s.backTelegram || ''}`;
       if (faceKey !== applied.faceKey) paintFaces();
       if (s.strapColor !== applied.strapColor) repaintStrap();
 
