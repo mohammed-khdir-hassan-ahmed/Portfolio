@@ -436,18 +436,35 @@ const paintFace = (canvas, image, color, fit, lines, telegram) => {
     const mutedInk = luminance(color) > 0.5 ? '#6b7280' : '#a1a1aa';
     const ruleInk = luminance(color) > 0.5 ? 'rgba(17, 17, 21, 0.12)' : 'rgba(255, 255, 255, 0.16)';
 
-    // Draw centered larger black logo on pure white background
+    // Draw centered larger black logo on pure white background (pixel-inverted for 100% iOS Safari support)
     if (image) {
       const maxW = w * 0.96;
       const maxH = h * 0.52;
       const scale = Math.min(maxW / image.width, maxH / image.height);
-      const dw = image.width * scale;
-      const dh = image.height * scale;
-      ctx.save();
-      ctx.filter = 'grayscale(1) invert(1) contrast(2.2) brightness(1.08)';
-      ctx.globalCompositeOperation = 'multiply';
-      ctx.drawImage(image, (w - dw) / 2, h * 0.1 + (maxH - dh) / 2, dw, dh);
-      ctx.restore();
+      const dw = Math.round(image.width * scale);
+      const dh = Math.round(image.height * scale);
+
+      const off = document.createElement('canvas');
+      off.width = dw;
+      off.height = dh;
+      const octx = off.getContext('2d');
+      if (octx) {
+        octx.drawImage(image, 0, 0, dw, dh);
+        const imgData = octx.getImageData(0, 0, dw, dh);
+        const data = imgData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          // Dark background (low lum) -> transparent/white; bright logo (high lum) -> crisp black
+          const inv = 255 - lum;
+          const v = inv > 190 ? 255 : inv < 95 ? 17 : Math.round(((inv - 95) / 95) * 238 + 17);
+          data[i] = v;
+          data[i + 1] = v;
+          data[i + 2] = v;
+          data[i + 3] = v >= 250 ? 0 : 255;
+        }
+        octx.putImageData(imgData, 0, 0);
+        ctx.drawImage(off, (w - dw) / 2, h * 0.1 + (maxH - dh) / 2);
+      }
     }
 
     // Subtle divider

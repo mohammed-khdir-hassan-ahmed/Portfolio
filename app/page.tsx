@@ -225,7 +225,7 @@ export default function Home() {
                   anchor="center"
                   cornerRadius={0.35}
                   size={0.34}
-                  strapLength={0.22}
+                  strapLength={0}
                   elasticity={0.3}
                   interactive
                   intro
