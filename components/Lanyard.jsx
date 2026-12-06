@@ -1158,11 +1158,13 @@ const Lanyard = ({
 
     const toPointer = event => {
       const rect = canvas.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) return false;
       pointer.set(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1
       );
       raycaster.setFromCamera(pointer, camera);
+      return true;
     };
 
     const pickCard = () => {
@@ -1189,7 +1191,7 @@ const Lanyard = ({
 
     const onPointerDown = event => {
       if (!settingsRef.current.interactive || event.button > 0) return;
-      toPointer(event);
+      if (!toPointer(event)) return;
       const hit = pickCard();
       if (!hit) return;
       sim.grab = {
@@ -1201,13 +1203,13 @@ const Lanyard = ({
       };
       press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
       setCursor('grabbing');
-      event.preventDefault();
+      if (event.pointerType === 'mouse') event.preventDefault();
       start();
     };
 
     const onPointerMove = event => {
       if (!settingsRef.current.interactive) return;
-      toPointer(event);
+      if (!toPointer(event)) return;
       if (sim.grab) {
         if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press = null;
         raycaster.ray.at(sim.grab.reach, sim.grab.target);
@@ -1230,12 +1232,12 @@ const Lanyard = ({
 
     const onTouchStart = event => {
       if (!settingsRef.current.interactive || event.touches.length !== 1) return;
-      toPointer(event.touches[0]);
+      if (!toPointer(event.touches[0])) return;
       if (pickCard()) event.preventDefault();
     };
 
     const onTouchMove = event => {
-      if (sim.grab) event.preventDefault();
+      if (sim.grab && event.cancelable) event.preventDefault();
     };
 
     window.addEventListener('pointerdown', onPointerDown);
