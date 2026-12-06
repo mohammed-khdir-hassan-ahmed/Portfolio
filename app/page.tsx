@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/navbar";
 import { CopyEmailButton } from "@/components/copy-email-button";
-import { SwarmRebuild } from "@/components/swarm-rebuild";
 import { GrainMass } from "@/components/grain-mass";
 import { InteractiveBackground } from "@/components/interactive-background";
 import { ThemeSpecularButton } from "@/components/theme-specular-button";
@@ -82,7 +81,6 @@ export default function Home() {
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip">
       <InteractiveBackground />
-      <SwarmRebuild />
 
       {/* Ambient Top Aurora Glow */}
       <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[560px] overflow-hidden">
@@ -118,11 +116,7 @@ export default function Home() {
 
           <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pb-28 sm:pt-20 lg:px-8">
             <div className="grid items-center gap-12 lg:grid-cols-12">
-              <div
-                data-swarm-block
-                data-swarm-label="Hero · Identity"
-                className="flex flex-col gap-6 lg:col-span-7"
-              >
+              <div className="flex flex-col gap-6 lg:col-span-7">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <Badge variant="accent" className="px-3.5 py-1 text-xs">
                     <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -214,8 +208,8 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Mobile 3D Lanyard (on desktop it spans the full Hero above) */}
-              <div className="relative h-[440px] w-full lg:hidden">
+              {/* Full-width Mobile 3D Lanyard — tall playground so pulling down never clips */}
+              <div className="pointer-events-none relative z-20 -mx-4 -mt-8 -mb-[440px] h-[860px] w-screen sm:-mx-6 lg:hidden">
                 <Lanyard
                   frontImage="/image/lanyard-card.jpg"
                   backImage="/image/lanyard-card.jpg"
@@ -226,8 +220,9 @@ export default function Home() {
                   cardColor="#ffffff"
                   anchor="center"
                   cornerRadius={0.35}
-                  size={0.62}
-                  strapLength={0.45}
+                  size={0.34}
+                  strapLength={0.22}
+                  elasticity={0.3}
                   interactive
                   intro
                 />
@@ -256,11 +251,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div
-            data-swarm-block
-            data-swarm-label="Projects · Showcase"
-            className="grid gap-8 lg:grid-cols-2"
-          >
+          <div className="grid gap-8 lg:grid-cols-2">
             {/* Project 1: Dental Clinic Website */}
             <Card className="group overflow-hidden rounded-3xl border-border/80 p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/5">
               <div className="relative border-b border-border/60 bg-gradient-to-br from-emerald-500/12 via-sky-500/8 to-transparent p-6 sm:p-8">
@@ -432,11 +423,7 @@ export default function Home() {
               </h2>
             </div>
 
-            <div
-              data-swarm-block
-              data-swarm-label="Skills · Stack"
-              className="grid gap-6 md:grid-cols-3"
-            >
+            <div className="grid gap-6 md:grid-cols-3">
               {skillGroups.map((group) => {
                 const Icon = group.icon;
                 return (
@@ -507,11 +494,7 @@ export default function Home() {
             </h2>
           </div>
 
-          <div
-            data-swarm-block
-            data-swarm-label="Timeline · Experience"
-            className="grid gap-6 lg:grid-cols-12"
-          >
+          <div className="grid gap-6 lg:grid-cols-12">
             {/* Experience */}
             <Card className="rounded-3xl lg:col-span-7">
               <CardHeader>
@@ -622,11 +605,7 @@ export default function Home() {
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="rounded-[28px] bg-gradient-to-br from-violet-500/25 via-border/60 to-emerald-500/25 p-[1px] shadow-xl shadow-black/5 dark:shadow-black/30">
-              <Card
-                data-swarm-block
-                data-swarm-label="Contact · CTA"
-                className="relative overflow-hidden rounded-[27px] border-0 bg-card/95 p-8 sm:p-12"
-              >
+              <Card className="relative overflow-hidden rounded-[27px] border-0 bg-card/95 p-8 sm:p-12">
                 <div className="grid items-center gap-8 lg:grid-cols-12">
                   <div className="space-y-4 lg:col-span-7">
                     <Badge variant="accent" className="px-3.5 py-1">
