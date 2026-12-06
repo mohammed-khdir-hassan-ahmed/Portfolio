@@ -23,9 +23,15 @@ export function ThemeSpecularButton({
 }: ThemeSpecularButtonProps) {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
+  const [isMobile, setIsMobile] = React.useState(false);
 
   React.useEffect(() => {
     setMounted(true);
+    const mq = window.matchMedia("(hover: none), (max-width: 1024px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
   }, []);
 
   const isDark = !mounted || resolvedTheme !== "light";
@@ -95,6 +101,8 @@ export function ThemeSpecularButton({
       thickness={1.3}
       glow={1}
       followMouse
+      autoAnimate={isMobile}
+      speed={0.45}
       proximity={250}
       onClick={handleClick}
       className={className}

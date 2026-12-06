@@ -22,6 +22,9 @@ import { CopyEmailButton } from "@/components/copy-email-button";
 import { GrainMass } from "@/components/grain-mass";
 import { InteractiveBackground } from "@/components/interactive-background";
 import { ThemeSpecularButton } from "@/components/theme-specular-button";
+import { ScrollToTopSling } from "@/components/scroll-to-top-sling";
+import { ThemeGlowCursor } from "@/components/theme-glow-cursor";
+import { TechLogoLoop } from "@/components/tech-logo-loop";
 import TechText from "@/components/TechText";
 import Lanyard from "@/components/Lanyard";
 import { Badge } from "@/components/ui/badge";
@@ -81,6 +84,7 @@ export default function Home() {
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip">
       <InteractiveBackground />
+      <ThemeGlowCursor />
 
       {/* Ambient Top Aurora Glow */}
       <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[560px] overflow-hidden">
@@ -418,13 +422,17 @@ export default function Home() {
           className="border-y border-border/60 bg-secondary/30 py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-12 space-y-2">
+            <div className="mb-10 space-y-2">
               <p className="font-mono text-xs font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
                 Capabilities
               </p>
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                 Skills &amp; Craft
               </h2>
+            </div>
+
+            <div className="mb-10">
+              <TechLogoLoop />
             </div>
 
             <div className="grid gap-6 md:grid-cols-3">
@@ -692,6 +700,8 @@ export default function Home() {
           </p>
         </div>
       </footer>
+
+      <ScrollToTopSling />
     </div>
   );
 }
