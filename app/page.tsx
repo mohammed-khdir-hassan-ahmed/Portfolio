@@ -93,11 +93,30 @@ export default function Home() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section id="about" className="relative overflow-hidden">
+        <section id="about" className="relative overflow-x-clip">
           <GrainMass className="-z-10 opacity-90 [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_90%)]" />
           <div className="bg-grid-pattern pointer-events-none absolute inset-0 -z-20 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_75%)]" />
 
-          <div className="mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pb-28 sm:pt-20 lg:px-8">
+          {/* Full-width Desktop 3D Lanyard Overlay — drag freely anywhere across the Hero */}
+          <div className="pointer-events-none absolute inset-0 z-20 hidden lg:block">
+            <Lanyard
+              frontImage="/image/lanyard-card.jpg"
+              backImage="/image/lanyard-card.jpg"
+              imageFit="cover"
+              finish="glossy"
+              metal="silver"
+              strapColor="#111111"
+              cardColor="#ffffff"
+              anchor="right"
+              cornerRadius={0.35}
+              size={0.56}
+              strapLength={0.42}
+              interactive
+              intro
+            />
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pb-28 sm:pt-20 lg:px-8">
             <div className="grid items-center gap-12 lg:grid-cols-12">
               <div
                 data-swarm-block
@@ -195,12 +214,8 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* 3D Interactive Holographic Lanyard ID Card */}
-              <div
-                data-swarm-block
-                data-swarm-label="3D · ID Lanyard"
-                className="relative h-[460px] w-full sm:h-[540px] lg:col-span-5"
-              >
+              {/* Mobile 3D Lanyard (on desktop it spans the full Hero above) */}
+              <div className="relative h-[440px] w-full lg:hidden">
                 <Lanyard
                   frontImage="/image/lanyard-card.jpg"
                   backImage="/image/lanyard-card.jpg"
@@ -209,6 +224,7 @@ export default function Home() {
                   metal="silver"
                   strapColor="#111111"
                   cardColor="#ffffff"
+                  anchor="center"
                   cornerRadius={0.35}
                   size={0.62}
                   strapLength={0.45}
