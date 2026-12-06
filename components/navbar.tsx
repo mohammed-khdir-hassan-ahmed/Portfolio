@@ -29,9 +29,12 @@ export function Navbar() {
         <div className="flex min-w-0 flex-1 justify-center">
           <PillNav
             logo={
-              <span className="flex size-full items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 font-mono text-xs font-bold text-white">
-                MK
-              </span>
+              <img
+                src="/image/logo.png"
+                alt="Mohammed Kh. Hassan"
+                draggable={false}
+                className="size-full rounded-full object-cover"
+              />
             }
             logoAlt="Mohammed Kh. Hassan"
             logoHref="#about"
@@ -46,6 +49,7 @@ export function Navbar() {
             size="md"
             highlightColor="#8b5cf6"
             highlightTextColor="#ffffff"
+            style={{ "--pn-mark": "44px" } as React.CSSProperties}
           />
         </div>
         <div className="shrink-0">

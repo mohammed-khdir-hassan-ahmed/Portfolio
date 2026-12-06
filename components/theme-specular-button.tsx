@@ -22,7 +22,13 @@ export function ThemeSpecularButton({
   className = "",
 }: ThemeSpecularButtonProps) {
   const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme !== "light";
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = !mounted || resolvedTheme !== "light";
 
   const handleClick: React.MouseEventHandler<HTMLButtonElement> = (e) => {
     if (onClick) onClick(e);
@@ -44,40 +50,40 @@ export function ThemeSpecularButton({
     <SpecularButton
       size={size}
       radius={999}
-      blur={10}
+      blur={12}
       tint={
         isPrimary
-          ? "#7c3aed"
-          : isDark
-            ? "#ffffff"
-            : "#0f172a"
+          ? isDark
+            ? "#7c3aed"
+            : "#5b21b6"
+          : "#ffffff"
       }
       tintOpacity={
         isPrimary
           ? isDark
-            ? 0.28
-            : 0.9
+            ? 0.35
+            : 0.92
           : isDark
-            ? 0.06
-            : 0.06
+            ? 0.08
+            : 0.85
       }
       textColor={
         isPrimary
           ? "#ffffff"
           : isDark
-            ? "#f8fafc"
-            : "#0f172a"
+            ? "#f4f4f5"
+            : "#18181b"
       }
       lineColor={
         isPrimary
-          ? "#c4b5fd"
+          ? "#ddd6fe"
           : isDark
             ? "#ffffff"
-            : "#6d28d9"
+            : "#7c3aed"
       }
       baseColor={
         isPrimary
-          ? "#8b5cf6"
+          ? "#7c3aed"
           : isDark
             ? "#52525b"
             : "#cbd5e1"
