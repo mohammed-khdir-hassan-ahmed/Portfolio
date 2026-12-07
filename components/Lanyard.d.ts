@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 
 export interface LanyardProps {
   frontImage?: string;
+  frontMosaic?: boolean;
   backImage?: string;
   backLines?: string[];
   backTelegram?: string;

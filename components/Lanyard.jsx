@@ -809,8 +809,94 @@ const stepSimulation = (sim, dt, physics, time) => {
   sim.calm = energy < 2e-4 ? sim.calm + dt : 0;
 };
 
+const buildMosaicGrid = (image, width, height, fit, cellSize = 26) => {
+  const cols = Math.max(1, Math.floor(width / cellSize));
+  const rows = Math.max(1, Math.floor(height / cellSize));
+  const off = document.createElement('canvas');
+  off.width = cols;
+  off.height = rows;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  if (!octx) return null;
+  octx.fillStyle = '#0b0c10';
+  octx.fillRect(0, 0, cols, rows);
+  drawFitted(octx, image, cols, rows, fit);
+  const data = octx.getImageData(0, 0, cols, rows).data;
+  const cells = [];
+  const brightness = 12; // +12
+  const contrast = 1.15; // 115%
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const idx = (row * cols + col) * 4;
+      let r = ((data[idx] - 128) * contrast + 128) + brightness;
+      let g = ((data[idx + 1] - 128) * contrast + 128) + brightness;
+      let b = ((data[idx + 2] - 128) * contrast + 128) + brightness;
+      r = clamp(Math.round(r), 0, 255);
+      g = clamp(Math.round(g), 0, 255);
+      b = clamp(Math.round(b), 0, 255);
+      const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      cells.push({ col, row, r, g, b, lum });
+    }
+  }
+  return { cols, rows, cellSize, cells };
+};
+
+const paintMosaicFrame = (canvas, grid, time) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !grid) return;
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // bgMode: solid, bgOpacity: 90
+  ctx.fillStyle = 'rgba(10, 11, 16, 0.96)';
+  ctx.fillRect(0, 0, w, h);
+
+  const { cols, rows, cellSize, cells } = grid;
+  const offsetX = (w - cols * cellSize) / 2;
+  const offsetY = (h - rows * cellSize) / 2;
+  const gap = Math.max(2, cellSize * 0.12);
+  const animIntensity = 0.6; // 60%
+  const t = time * 2.4; // animSpeed: 100
+
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i];
+    // animStyle: "wave" — diagonal flowing wave across the mosaic grid
+    const wave = Math.sin(c.col * 0.28 + c.row * 0.22 - t);
+    const scale = 1 - animIntensity * 0.18 + wave * animIntensity * 0.18;
+    const boost = 1 + wave * animIntensity * 0.16;
+    const r = clamp(Math.round(c.r * boost), 0, 255);
+    const g = clamp(Math.round(c.g * boost), 0, 255);
+    const b = clamp(Math.round(c.b * boost), 0, 255);
+
+    const tile = Math.max(2, (cellSize - gap) * scale);
+    const x = offsetX + c.col * cellSize + (cellSize - tile) / 2;
+    const y = offsetY + c.row * cellSize + (cellSize - tile) / 2;
+    const rad = Math.min(4, tile * 0.18);
+
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.beginPath();
+    ctx.roundRect(x, y, tile, tile, rad);
+    ctx.fill();
+  }
+
+  // pfx.bloom (intensity: 25)
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.globalAlpha = 0.25;
+  ctx.filter = 'blur(14px)';
+  ctx.drawImage(canvas, 0, 0);
+  ctx.restore();
+
+  // pfx.vignette (intensity: 38)
+  const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, w * 0.22, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.48)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+};
+
 const Lanyard = ({
   frontImage,
+  frontMosaic = false,
   backImage,
   backLines,
   backTelegram,
@@ -841,6 +927,7 @@ const Lanyard = ({
 
   settingsRef.current = {
     frontImage,
+    frontMosaic,
     backImage,
     backLines,
     backTelegram,
@@ -992,6 +1079,8 @@ const Lanyard = ({
     let hovering = false;
     let press = null;
     let imageToken = 0;
+    let mosaicGrid = null;
+    let lastMosaicPaint = -1;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     const paintFaces = () => {
@@ -1007,7 +1096,14 @@ const Lanyard = ({
         frontTexture.dispose();
         backTexture.dispose();
       }
-      paintFace(frontCanvas, images.front, color, s.imageFit);
+      if (s.frontMosaic && images.front) {
+        mosaicGrid = buildMosaicGrid(images.front, width, height, s.imageFit, 26);
+        paintMosaicFrame(frontCanvas, mosaicGrid, time);
+        lastMosaicPaint = time;
+      } else {
+        mosaicGrid = null;
+        paintFace(frontCanvas, images.front, color, s.imageFit);
+      }
       paintFace(backCanvas, images.back || images.front, color, s.imageFit, s.backLines, s.backTelegram);
       frontTexture.needsUpdate = true;
       backTexture.needsUpdate = true;
@@ -1093,7 +1189,7 @@ const Lanyard = ({
           repaintStrap();
         });
       }
-      const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}|${JSON.stringify(s.backLines || [])}|${s.backTelegram || ''}`;
+      const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}|${s.frontMosaic}|${JSON.stringify(s.backLines || [])}|${s.backTelegram || ''}`;
       if (faceKey !== applied.faceKey) paintFaces();
       if (s.strapColor !== applied.strapColor) repaintStrap();
 
@@ -1253,8 +1349,13 @@ const Lanyard = ({
         sim.grab = null;
         placeHanging(sim, layout, false);
       }
+      if (settingsRef.current.frontMosaic && mosaicGrid && !reducedMotion && time - lastMosaicPaint > 0.045) {
+        paintMosaicFrame(frontCanvas, mosaicGrid, time);
+        frontTexture.needsUpdate = true;
+        lastMosaicPaint = time;
+      }
       render();
-      const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0;
+      const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0 && !settingsRef.current.frontMosaic;
       if (visible && !resting) raf = requestAnimationFrame(tick);
     };
 

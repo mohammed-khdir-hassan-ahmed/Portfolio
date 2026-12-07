@@ -182,35 +182,40 @@ export default function Home() {
                   </p>
                 </div>
 
-                   <div className="flex flex items-center gap-2.5">
-                  <Badge variant="accent" className="px-3.5 py-1 text-xs">
-                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2.5">
+                  <Badge
+                    variant="accent"
+                    className="px-2.5 py-1 text-[10px] sm:px-3.5 sm:text-xs"
+                  >
+                    <span className="size-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse sm:size-2" />
                     Available Freelance &amp; Projects
                   </Badge>
                   <Badge
                     variant="outline"
-                    className="px-3 py-1 text-xs text-muted-foreground backdrop-blur-sm"
+                    className="px-2.5 py-1 text-[10px] text-muted-foreground backdrop-blur-sm sm:px-3 sm:text-xs"
                   >
-                    <MapPin className="size-3 text-violet-500" />
+                    <MapPin className="size-3 shrink-0 text-violet-500" />
                     Sulaymaniyah, Qalatdizah
                   </Badge>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="grid grid-cols-2 items-center gap-2.5 pt-2 sm:flex sm:flex-wrap sm:gap-3">
                   <ThemeSpecularButton
                     href="#projects"
                     variant="primary"
                     size="md"
+                    className="w-full !px-3 !text-xs sm:w-auto sm:!px-6 sm:!text-sm"
                   >
                     Explore Projects
-                    <ArrowUpRight className="size-4" />
+                    <ArrowUpRight className="size-3.5 sm:size-4" />
                   </ThemeSpecularButton>
                   <ThemeSpecularButton
                     href="#contact"
                     variant="secondary"
                     size="md"
+                    className="w-full !px-3 !text-xs sm:w-auto sm:!px-6 sm:!text-sm"
                   >
-                    <Mail className="size-4" />
+                    <Mail className="size-3.5 sm:size-4" />
                     Get in Touch
                   </ThemeSpecularButton>
                 </div>
