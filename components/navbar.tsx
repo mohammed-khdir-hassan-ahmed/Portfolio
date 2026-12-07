@@ -5,6 +5,7 @@ import { Globe } from "lucide-react";
 import { useTheme } from "next-themes";
 import GooeyNav from "@/components/GooeyNav";
 import { ModeToggle } from "@/components/mode-toggle";
+import { ViewCounter } from "@/components/view-counter";
 
 const navItems = [
   { label: "About", href: "#about" },
@@ -72,6 +73,7 @@ export function Navbar() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <ViewCounter />
           <button
             type="button"
             onClick={toggleLanguage}
@@ -101,6 +103,7 @@ export function Navbar() {
           </a>
 
           <div className="flex items-center gap-1.5">
+            <ViewCounter />
             <button
               type="button"
               onClick={toggleLanguage}

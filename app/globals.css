@@ -90,3 +90,17 @@ body {
     linear-gradient(to right, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px);
 }
+
+@keyframes eye-blink {
+  0%, 44%, 52%, 100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.08);
+  }
+}
+
+.animate-eye-blink {
+  transform-origin: center;
+  animation: eye-blink 1.8s ease-in-out infinite;
+}
