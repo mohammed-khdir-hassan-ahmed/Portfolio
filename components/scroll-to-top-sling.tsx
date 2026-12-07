@@ -27,10 +27,10 @@ export function ScrollToTopSling() {
 
   return (
     <div
-      className={`fixed bottom-6 right-6 z-50 transition-all duration-300 ${
+      className={`fixed right-4 top-1/2 z-50 -translate-y-1/2 transition-all duration-300 md:bottom-6 md:right-6 md:top-auto md:translate-y-0 ${
         visible
-          ? "translate-y-0 scale-100 opacity-100"
-          : "pointer-events-none translate-y-6 scale-90 opacity-0"
+          ? "scale-100 opacity-100"
+          : "pointer-events-none scale-90 opacity-0"
       }`}
     >
       <SlingButton
