@@ -1,74 +1,84 @@
 import { AnimatedTestimonials } from "@/components/ui/animated-testimonials";
 
 const projectShowcases = [
-  [
-    {
-      name: "Dental Clinic Website",
-      designation: "Next.js · Online Booking",
-      src: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=1600&auto=format&fit=crop",
-    },
-    {
-      name: "Dental Clinic — Appointments",
-      designation: "Responsive Patient UI",
-      src: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?q=80&w=1600&auto=format&fit=crop",
-    },
-    {
-      name: "Dental Clinic — Services",
-      designation: "Tailwind CSS · React",
-      src: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?q=80&w=1600&auto=format&fit=crop",
-    },
-  ],
+  Array.from({ length: 14 }, (_, i) => ({
+    name: "Dental Clinic Website",
+    designation: `Next.js · Online Booking · Screen ${i + 1}`,
+    src: `/dent/${i + 1}.png`,
+  })),
   [
     {
       name: "Digital Cafe Menu",
-      designation: "Next.js · QR Mobile Menu",
-      src: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1600&auto=format&fit=crop",
+      designation: "Next.js · QR Mobile Menu · Screen 1",
+      src: "/caffe/1.png",
     },
     {
-      name: "Cafe Menu — Categories",
-      designation: "Interactive UI",
-      src: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=1600&auto=format&fit=crop",
+      name: "Digital Cafe Menu",
+      designation: "Next.js · QR Mobile Menu · Screen 2",
+      src: "/caffe/2.png",
     },
     {
-      name: "Cafe Menu — Specials",
-      designation: "Mobile-First Design",
-      src: "https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=1600&auto=format&fit=crop",
+      name: "Digital Cafe Menu",
+      designation: "Next.js · QR Mobile Menu · Screen 3",
+      src: "/caffe/3.png",
+    },
+    {
+      name: "Digital Cafe Menu",
+      designation: "Next.js · QR Mobile Menu · Screen 4",
+      src: "/caffe/4.png",
+    },
+    {
+      name: "Digital Cafe Menu",
+      designation: "Next.js · QR Mobile Menu · Screen 5",
+      src: "/caffe/5.png",
+    },
+    {
+      name: "Digital Cafe Menu",
+      designation: "Next.js · QR Mobile Menu · Screen 6",
+      src: "/caffe/6.png",
+    },
+    {
+      name: "Digital Cafe Menu",
+      designation: "Next.js · QR Mobile Menu · Screen 7",
+      src: "/caffe/7.png",
+    },
+    {
+      name: "Digital Cafe Menu",
+      designation: "Next.js · QR Mobile Menu · Screen 8",
+      src: "/caffe/8.png",
     },
   ],
   [
-    {
-      name: "Restaurant Platform",
-      designation: "React · Tailwind CSS",
-      src: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1600&auto=format&fit=crop",
-    },
-    {
-      name: "Restaurant — Dishes",
-      designation: "Fast Ordering Flow",
-      src: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1600&auto=format&fit=crop",
-    },
-    {
-      name: "Restaurant — Table View",
-      designation: "Bootstrap · JavaScript",
-      src: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1600&auto=format&fit=crop",
-    },
-  ],
+    "1.png",
+    "Screenshot 2026-12-07 18522.png",
+    "Screenshot 2026-12-07 185310.png",
+    "Screenshot 2026-12-07 185336.png",
+    "Screenshot 2026-12-07 185401.png",
+    "Screenshot 2026-12-07 185435.png",
+    "Screenshot 2026-12-07 185511.png",
+    "Screenshot 2026-12-07 185531.png",
+    "Screenshot 2026-12-07 185552.png",
+    "Screenshot 2026-12-07 185628.png",
+    "Screenshot 2026-12-07 185657.png",
+  ].map((file, i) => ({
+    name: "Glass Company Website",
+    designation: `Next.js · Corporate Showcase · Screen ${i + 1}`,
+    src: `/glass%20company/${encodeURIComponent(file)}`,
+  })),
   [
-    {
-      name: "Interactive Portfolio",
-      designation: "Next.js · Three.js · WebGL",
-      src: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1600&auto=format&fit=crop",
-    },
-    {
-      name: "Portfolio — UI Craft",
-      designation: "shadcn/ui · Dark & Light",
-      src: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?q=80&w=1600&auto=format&fit=crop",
-    },
-    {
-      name: "Portfolio — Components",
-      designation: "Motion · Custom Shaders",
-      src: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=1600&auto=format&fit=crop",
-    },
-  ],
+    "Screenshot 2026-12-07 185925.png",
+    "Screenshot 2026-12-07 190019.png",
+    "Screenshot 2026-12-07 190045.png",
+    "Screenshot 2026-12-07 190129.png",
+    "Screenshot 2026-12-07 190155.png",
+    "Screenshot 2026-12-07 190232.png",
+    "Screenshot 2026-12-07 190352.png",
+    "Screenshot 2026-12-07 190438.png",
+  ].map((file, i) => ({
+    name: "Malik Website",
+    designation: `Next.js · Web Platform · Screen ${i + 1}`,
+    src: `/malik/${encodeURIComponent(file)}`,
+  })),
 ];
 
 export default function AnimatedTestimonialsDemo() {
