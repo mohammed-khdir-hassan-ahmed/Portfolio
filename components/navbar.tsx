@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Menu, X } from "lucide-react";
+import { Globe } from "lucide-react";
 import { useTheme } from "next-themes";
 import GooeyNav from "@/components/GooeyNav";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -17,12 +17,19 @@ const navItems = [
 export function Navbar() {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
-  const [mobileOpen, setMobileOpen] = React.useState(false);
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const [lang, setLang] = React.useState<"EN" | "KU">("EN");
 
   React.useEffect(() => {
     setMounted(true);
   }, []);
+
+  const toggleLanguage = () => {
+    const next = lang === "EN" ? "KU" : "EN";
+    setLang(next);
+    document.documentElement.lang = next === "KU" ? "ckb" : "en";
+    document.documentElement.dir = next === "KU" ? "rtl" : "ltr";
+  };
 
   const navTheme = mounted && resolvedTheme === "light" ? "light" : "dark";
 
@@ -69,17 +76,10 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Collapsible Glass Navbar */}
+      {/* Mobile Compact Bar: Logo + Language Switcher + Dark/Light Mode */}
       <div className="mx-auto max-w-md md:hidden">
         <div className="flex h-13 items-center justify-between rounded-full border border-border/70 bg-card/80 px-2.5 shadow-lg backdrop-blur-xl">
-          <a
-            href="#about"
-            onClick={() => {
-              setActiveIndex(0);
-              setMobileOpen(false);
-            }}
-            className="flex items-center gap-2.5 pr-2"
-          >
+          <a href="#about" className="flex items-center gap-2.5 pr-2">
             <img
               src="/image/logo.png"
               alt="Mohammed Kh. Hassan"
@@ -92,57 +92,17 @@ export function Navbar() {
           </a>
 
           <div className="flex items-center gap-1.5">
-            <ModeToggle />
             <button
               type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              className="inline-flex size-9 items-center justify-center rounded-full border border-border/80 bg-background/80 text-foreground transition-colors hover:bg-accent cursor-pointer"
+              onClick={toggleLanguage}
+              aria-label="Switch language"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border/80 bg-background/80 px-3 font-mono text-xs font-medium text-foreground transition-colors hover:bg-accent cursor-pointer"
             >
-              {mobileOpen ? <X className="size-4" /> : <Menu className="size-4" />}
+              <Globe className="size-3.5 text-violet-500" />
+              <span>{lang === "EN" ? "کوردی" : "EN"}</span>
             </button>
+            <ModeToggle />
           </div>
-        </div>
-
-        {/* Collapsible Dropdown Panel */}
-        <div
-          className={`overflow-hidden transition-all duration-300 ease-out ${mobileOpen
-            ? "mt-2 max-h-96 opacity-100"
-            : "pointer-events-none max-h-0 opacity-0"
-            }`}
-        >
-          <nav
-            aria-label="Mobile navigation"
-            className="rounded-3xl border border-border/70 bg-card/90 p-2 shadow-2xl backdrop-blur-xl"
-          >
-            <ul className="flex flex-col gap-1">
-              {navItems.map((item, idx) => {
-                const isActive = idx === activeIndex;
-                return (
-                  <li key={item.href}>
-                    <a
-                      href={item.href}
-                      onClick={() => {
-                        setActiveIndex(idx);
-                        setMobileOpen(false);
-                      }}
-                      className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${isActive
-                        ? "bg-violet-600 text-white shadow-sm"
-                        : "text-foreground/80 hover:bg-accent hover:text-foreground"
-                        }`}
-                    >
-                      <span>{item.label}</span>
-                      <span
-                        className={`size-1.5 rounded-full ${isActive ? "bg-white" : "bg-transparent"
-                          }`}
-                      />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
         </div>
       </div>
     </header>
