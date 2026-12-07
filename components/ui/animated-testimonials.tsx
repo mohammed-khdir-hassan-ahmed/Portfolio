@@ -1,6 +1,6 @@
 "use client";
 
-import { IconArrowLeft, IconArrowRight, IconX } from "@tabler/icons-react";
+import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { motion, AnimatePresence } from "motion/react";
 
 import { useEffect, useState } from "react";
@@ -22,7 +22,6 @@ export const AnimatedTestimonials = ({
   autoplay?: boolean;
 }) => {
   const [active, setActive] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const handleNext = () => {
     setActive((prev) => (prev + 1) % testimonials.length);
@@ -37,22 +36,11 @@ export const AnimatedTestimonials = ({
   };
 
   useEffect(() => {
-    if (autoplay && !lightboxOpen) {
+    if (autoplay) {
       const interval = setInterval(handleNext, 5000);
       return () => clearInterval(interval);
     }
-  }, [autoplay, lightboxOpen]);
-
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxOpen(false);
-      if (e.key === "ArrowRight") handleNext();
-      if (e.key === "ArrowLeft") handlePrev();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxOpen]);
+  }, [autoplay]);
 
   const randomRotateY = (index: number) => {
     return rotateAngles[index % rotateAngles.length];
@@ -98,8 +86,8 @@ export const AnimatedTestimonials = ({
                     duration: 0.4,
                     ease: "easeInOut",
                   }}
-                  onClick={() => isActive(index) && setLightboxOpen(true)}
-                  className="absolute inset-0 origin-bottom cursor-zoom-in"
+                  onClick={() => isActive(index) && handleNext()}
+                  className="absolute inset-0 origin-bottom cursor-pointer"
                 >
                   <div className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-background shadow-xl">
                     {/* Minimal macOS Browser Bar */}
@@ -167,54 +155,6 @@ export const AnimatedTestimonials = ({
           </div>
         </div>
       </div>
-
-      {/* Full-Screen Lightbox Preview on Click */}
-      {lightboxOpen && (
-        <div
-          onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-[120] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxOpen(false)}
-            aria-label="Close preview"
-            className="fixed right-5 top-5 flex size-10 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 cursor-pointer"
-          >
-            <IconX className="size-5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handlePrev();
-            }}
-            aria-label="Previous image"
-            className="fixed left-4 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 cursor-pointer"
-          >
-            <IconArrowLeft className="size-5" />
-          </button>
-
-          <img
-            src={testimonials[active].src}
-            alt={testimonials[active].name}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[88vh] max-w-[92vw] rounded-2xl object-contain shadow-2xl"
-          />
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleNext();
-            }}
-            aria-label="Next image"
-            className="fixed right-4 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 cursor-pointer"
-          >
-            <IconArrowRight className="size-5" />
-          </button>
-        </div>
-      )}
     </>
   );
 };
