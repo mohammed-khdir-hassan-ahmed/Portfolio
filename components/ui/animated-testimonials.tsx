@@ -5,12 +5,15 @@ import { motion, AnimatePresence } from "motion/react";
 
 import { useEffect, useState } from "react";
 
-type Testimonial = {
-  quote: string;
+export type Testimonial = {
+  quote?: string;
   name: string;
   designation: string;
   src: string;
 };
+
+const rotateAngles = [-8, 6, -5, 9, -7];
+
 export const AnimatedTestimonials = ({
   testimonials,
   autoplay = false,
@@ -39,146 +42,94 @@ export const AnimatedTestimonials = ({
     }
   }, [autoplay]);
 
-  const rotateAngles = [-8, 6, -5, 9, -7];
   const randomRotateY = (index: number) => {
     return rotateAngles[index % rotateAngles.length];
   };
+
   return (
-    <div className="mx-auto max-w-sm px-4 py-10 font-sans antialiased md:max-w-4xl md:px-8 md:py-20 lg:px-12">
-      <div className="relative grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-20">
-        <div>
-          <div className="relative h-64 w-full md:h-80">
-            <AnimatePresence>
-              {testimonials.map((testimonial, index) => (
-                <motion.div
-                  key={testimonial.src}
-                  initial={{
-                    opacity: 0,
-                    scale: 0.9,
-                    z: -100,
-                    rotate: randomRotateY(index),
-                  }}
-                  animate={{
-                    opacity: isActive(index) ? 1 : 0.7,
-                    scale: isActive(index) ? 1 : 0.95,
-                    z: isActive(index) ? 0 : -100,
-                    rotate: isActive(index) ? 0 : randomRotateY(index),
-                    zIndex: isActive(index)
-                      ? 40
-                      : testimonials.length + 2 - index,
-                    y: isActive(index) ? [0, -80, 0] : 0,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    scale: 0.9,
-                    z: 100,
-                    rotate: randomRotateY(index),
-                  }}
-                  transition={{
-                    duration: 0.4,
-                    ease: "easeInOut",
-                  }}
-                  className="absolute inset-0 origin-bottom"
-                >
-                  <img
-                    src={testimonial.src}
-                    alt={testimonial.name}
-                    width={500}
-                    height={500}
-                    draggable={false}
-                    className="h-full w-full rounded-3xl object-cover object-center"
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
+    <div className="w-full rounded-3xl border border-border/70 bg-card/60 p-5 font-sans antialiased shadow-xs backdrop-blur-xl sm:p-7">
+      <div className="relative flex flex-col gap-6">
+        {/* Stacked Rotating Project Images */}
+        <div className="relative h-64 w-full sm:h-72">
+          <AnimatePresence>
+            {testimonials.map((testimonial, index) => (
+              <motion.div
+                key={`${testimonial.src}-${index}`}
+                initial={{
+                  opacity: 0,
+                  scale: 0.9,
+                  z: -100,
+                  rotate: randomRotateY(index),
+                }}
+                animate={{
+                  opacity: isActive(index) ? 1 : 0.7,
+                  scale: isActive(index) ? 1 : 0.95,
+                  z: isActive(index) ? 0 : -100,
+                  rotate: isActive(index) ? 0 : randomRotateY(index),
+                  zIndex: isActive(index)
+                    ? 40
+                    : testimonials.length + 2 - index,
+                  y: isActive(index) ? [0, -50, 0] : 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.9,
+                  z: 100,
+                  rotate: randomRotateY(index),
+                }}
+                transition={{
+                  duration: 0.4,
+                  ease: "easeInOut",
+                }}
+                className="absolute inset-0 origin-bottom"
+              >
+                <img
+                  src={testimonial.src}
+                  alt={testimonial.name}
+                  width={500}
+                  height={500}
+                  draggable={false}
+                  className="h-full w-full rounded-2xl object-cover object-center shadow-md"
+                />
+              </motion.div>
+            ))}
+          </AnimatePresence>
         </div>
-        <div className="flex flex-col justify-between py-4">
+
+        {/* Project Name + Prev/Next Arrows (No Description) */}
+        <div className="flex items-center justify-between gap-4 pt-1">
           <motion.div
             key={active}
-            initial={{
-              y: 20,
-              opacity: 0,
-            }}
-            animate={{
-              y: 0,
-              opacity: 1,
-            }}
-            exit={{
-              y: -20,
-              opacity: 0,
-            }}
-            transition={{
-              duration: 0.2,
-              ease: "easeInOut",
-            }}
+            initial={{ y: 12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -12, opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeInOut" }}
+            className="min-w-0"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-xl font-bold text-black md:text-2xl dark:text-white">
-                  {testimonials[active].name}
-                </h3>
-                <p className="text-xs text-gray-500 md:text-sm dark:text-neutral-500">
-                  {testimonials[active].designation}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2 md:hidden">
-                <button
-                  onClick={handlePrev}
-                  aria-label="Previous testimonial"
-                  className="group/button flex h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-card shadow-md transition-all active:scale-95 dark:bg-neutral-800 cursor-pointer"
-                >
-                  <IconArrowLeft className="h-5 w-5 text-foreground dark:text-white" />
-                </button>
-                <button
-                  onClick={handleNext}
-                  aria-label="Next testimonial"
-                  className="group/button flex h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-card shadow-md transition-all active:scale-95 dark:bg-neutral-800 cursor-pointer"
-                >
-                  <IconArrowRight className="h-5 w-5 text-foreground dark:text-white" />
-                </button>
-              </div>
-            </div>
-            <motion.p className="mt-4 text-sm leading-relaxed text-gray-500 md:mt-8 md:text-lg dark:text-neutral-300">
-              {testimonials[active].quote.split(" ").map((word, index) => (
-                <motion.span
-                  key={index}
-                  initial={{
-                    filter: "blur(10px)",
-                    opacity: 0,
-                    y: 5,
-                  }}
-                  animate={{
-                    filter: "blur(0px)",
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  transition={{
-                    duration: 0.2,
-                    ease: "easeInOut",
-                    delay: 0.02 * index,
-                  }}
-                  className="inline-block"
-                >
-                  {word}&nbsp;
-                </motion.span>
-              ))}
-            </motion.p>
+            <h3 className="truncate text-lg font-bold text-foreground sm:text-xl">
+              {testimonials[active].name}
+            </h3>
+            <p className="truncate font-mono text-xs text-muted-foreground">
+              {testimonials[active].designation}
+            </p>
           </motion.div>
-          <div className="hidden items-center gap-4 md:flex md:pt-0">
+
+          <div className="flex shrink-0 items-center gap-2">
             <button
+              type="button"
               onClick={handlePrev}
-              aria-label="Previous testimonial"
-              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 dark:bg-neutral-800 cursor-pointer"
+              aria-label="Previous image"
+              className="group/button flex h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-background/90 shadow-sm transition-all hover:bg-accent active:scale-95 cursor-pointer"
             >
-              <IconArrowLeft className="h-5 w-5 text-black transition-transform duration-300 group-hover/button:rotate-12 dark:text-neutral-400" />
+              <IconArrowLeft className="h-5 w-5 text-foreground transition-transform duration-300 group-hover/button:-translate-x-0.5" />
             </button>
             <button
+              type="button"
               onClick={handleNext}
-              aria-label="Next testimonial"
-              className="group/button flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 dark:bg-neutral-800 cursor-pointer"
+              aria-label="Next image"
+              className="group/button flex h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-background/90 shadow-sm transition-all hover:bg-accent active:scale-95 cursor-pointer"
             >
-              <IconArrowRight className="h-5 w-5 text-black transition-transform duration-300 group-hover/button:-rotate-12 dark:text-neutral-400" />
+              <IconArrowRight className="h-5 w-5 text-foreground transition-transform duration-300 group-hover/button:translate-x-0.5" />
             </button>
           </div>
         </div>

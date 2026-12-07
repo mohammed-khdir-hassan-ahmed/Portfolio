@@ -249,183 +249,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Featured Projects Section */}
-        <section
-          id="projects"
-          className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8"
-        >
-          <div className="mb-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-2">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
-                Selected Work
-              </p>
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Featured Projects
-              </h2>
-            </div>
-            <p className="max-w-md text-sm text-muted-foreground">
-              Real-world freelance products crafted for local clinics, cafes,
-              and restaurants with a focus on speed and usability.
-            </p>
-          </div>
-
-          <div className="grid gap-8 lg:grid-cols-2">
-            {/* Project 1: Dental Clinic Website */}
-            <Card className="group overflow-hidden rounded-3xl border-border/80 p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/5">
-              <div className="relative border-b border-border/60 bg-gradient-to-br from-emerald-500/12 via-sky-500/8 to-transparent p-6 sm:p-8">
-                <div className="rounded-2xl border border-border/80 bg-background/95 p-4 shadow-md backdrop-blur-sm transition-transform duration-300 group-hover:scale-[1.01]">
-                  <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                        <Stethoscope className="size-4" />
-                      </span>
-                      <div>
-                        <p className="text-xs font-semibold">SmileCare Dental</p>
-                        <p className="text-[10px] text-muted-foreground">
-                          Patient Portal &amp; Booking
-                        </p>
-                      </div>
-                    </div>
-                    <Badge variant="accent" className="text-[10px]">
-                      <CheckCircle2 className="size-3" />
-                      Online Booking
-                    </Badge>
-                  </div>
-                  <div className="mt-3.5 grid grid-cols-3 gap-2">
-                    {["09:30 AM", "11:00 AM", "02:15 PM"].map((slot, i) => (
-                      <div
-                        key={slot}
-                        className={`rounded-xl border px-2.5 py-2 text-center font-mono text-[11px] transition-colors ${
-                          i === 1
-                            ? "border-emerald-500/50 bg-emerald-500 text-white font-semibold shadow-sm"
-                            : "border-border/70 bg-secondary/40 text-muted-foreground"
-                        }`}
-                      >
-                        {slot}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between gap-5 p-6 sm:p-7">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl">
-                      Dental Clinic Website
-                    </CardTitle>
-                    <Badge variant="secondary" className="font-mono text-[11px]">
-                      2025
-                    </Badge>
-                  </div>
-                  <CardDescription className="text-sm leading-relaxed">
-                    Developed a responsive and user-friendly website using
-                    Next.js to improve patient engagement, present dental
-                    treatments clearly, and streamline online appointment
-                    booking.
-                  </CardDescription>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    "Next.js",
-                    "React.js",
-                    "Tailwind CSS",
-                    "Responsive UI",
-                    "Wireframing",
-                  ].map((tech) => (
-                    <Badge
-                      key={tech}
-                      variant="outline"
-                      className="rounded-lg font-mono text-[11px]"
-                    >
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </Card>
-
-            {/* Project 2: Digital Menus & Platforms */}
-            <Card className="group overflow-hidden rounded-3xl border-border/80 p-0 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-500/5">
-              <div className="relative border-b border-border/60 bg-gradient-to-br from-amber-500/12 via-rose-500/8 to-transparent p-6 sm:p-8">
-                <div className="rounded-2xl border border-border/80 bg-background/95 p-4 shadow-md backdrop-blur-sm transition-transform duration-300 group-hover:scale-[1.01]">
-                  <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex size-8 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                        <Utensils className="size-4" />
-                      </span>
-                      <div>
-                        <p className="text-xs font-semibold">
-                          Cafe &amp; Bistro Menu
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">
-                          Interactive Mobile Platform
-                        </p>
-                      </div>
-                    </div>
-                    <Badge variant="secondary" className="text-[10px]">
-                      QR Menu
-                    </Badge>
-                  </div>
-                  <div className="mt-3.5 space-y-2">
-                    {[
-                      { name: "Specialty Espresso", price: "3,500 IQD" },
-                      { name: "Artisan Iced Latte", price: "4,500 IQD" },
-                    ].map((item) => (
-                      <div
-                        key={item.name}
-                        className="flex items-center justify-between rounded-xl border border-border/70 bg-secondary/40 px-3 py-2 text-xs"
-                      >
-                        <span className="font-medium">{item.name}</span>
-                        <span className="font-mono text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                          {item.price}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between gap-5 p-6 sm:p-7">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl">
-                      Digital Menus &amp; Cafe Platforms
-                    </CardTitle>
-                    <Badge variant="secondary" className="font-mono text-[11px]">
-                      2025
-                    </Badge>
-                  </div>
-                  <CardDescription className="text-sm leading-relaxed">
-                    Created interactive, mobile-friendly online menus and
-                    digital platforms for local cafes and restaurants,
-                    delivering instant browsing and a modern dining experience.
-                  </CardDescription>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    "Next.js",
-                    "JavaScript",
-                    "Tailwind CSS",
-                    "Bootstrap",
-                    "Mobile-First",
-                  ].map((tech) => (
-                    <Badge
-                      key={tech}
-                      variant="outline"
-                      className="rounded-lg font-mono text-[11px]"
-                    >
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </Card>
-          </div>
-        </section>
-
         {/* Skills & Continuous Learning Section */}
         <section
           id="skills"
@@ -441,78 +264,23 @@ export default function Home() {
               </h2>
             </div>
 
-            <div className="mb-10">
+            <div>
               <TechLogoLoop />
             </div>
-
-            <div className="grid gap-6 md:grid-cols-3">
-              {skillGroups.map((group) => {
-                const Icon = group.icon;
-                return (
-                  <Card
-                    key={group.title}
-                    className="rounded-3xl bg-card/90 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/20"
-                  >
-                    <CardHeader>
-                      <div
-                        className={`mb-2 flex size-11 items-center justify-center rounded-2xl border ${group.accent}`}
-                      >
-                        <Icon className="size-5" />
-                      </div>
-                      <CardTitle className="text-lg">{group.title}</CardTitle>
-                      <CardDescription>{group.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex flex-wrap gap-2">
-                      {group.skills.map((skill) => (
-                        <Badge
-                          key={skill}
-                          variant="secondary"
-                          className="rounded-lg px-3 py-1 text-xs"
-                        >
-                          {skill}
-                        </Badge>
-                      ))}
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-
-            {/* Continuous Learning Banner */}
-            <Card className="mt-6 flex-col items-start justify-between gap-4 rounded-3xl border-violet-500/20 bg-gradient-to-r from-violet-500/8 via-card to-sky-500/8 sm:flex-row sm:items-center">
-              <div className="flex items-start gap-4">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/20">
-                  <Sparkles className="size-5" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="font-semibold tracking-tight">
-                    Continuous Learning in Web Technologies
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Passionate about staying updated with modern web development
-                    trends, frameworks, and performance optimization.
-                  </p>
-                </div>
-              </div>
-              <Badge variant="outline" className="shrink-0 rounded-full font-mono">
-                <Cpu className="size-3 text-violet-500" />
-                Always Evolving
-              </Badge>
-            </Card>
           </div>
         </section>
 
-        {/* Testimonials Section */}
+        {/* Project Gallery Section */}
         <section
-          id="testimonials"
+          id="projects"
           className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
         >
-          <div className="mb-4 space-y-2 text-center">
+          <div className="mb-10 space-y-2 text-center">
             <p className="font-mono text-xs font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
-              Testimonials
+              Project Gallery
             </p>
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              What People Say
+              My Projects
             </h2>
           </div>
           <AnimatedTestimonialsDemo />

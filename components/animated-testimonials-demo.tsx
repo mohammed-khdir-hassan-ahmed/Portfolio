@@ -1,42 +1,82 @@
 import { AnimatedTestimonials } from "@/components/ui/animated-testimonials";
 
+const projectShowcases = [
+  [
+    {
+      name: "Dental Clinic Website",
+      designation: "Next.js · Online Booking",
+      src: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=1600&auto=format&fit=crop",
+    },
+    {
+      name: "Dental Clinic — Appointments",
+      designation: "Responsive Patient UI",
+      src: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?q=80&w=1600&auto=format&fit=crop",
+    },
+    {
+      name: "Dental Clinic — Services",
+      designation: "Tailwind CSS · React",
+      src: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?q=80&w=1600&auto=format&fit=crop",
+    },
+  ],
+  [
+    {
+      name: "Digital Cafe Menu",
+      designation: "Next.js · QR Mobile Menu",
+      src: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=1600&auto=format&fit=crop",
+    },
+    {
+      name: "Cafe Menu — Categories",
+      designation: "Interactive UI",
+      src: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=1600&auto=format&fit=crop",
+    },
+    {
+      name: "Cafe Menu — Specials",
+      designation: "Mobile-First Design",
+      src: "https://images.unsplash.com/photo-1511920170033-f8396924c348?q=80&w=1600&auto=format&fit=crop",
+    },
+  ],
+  [
+    {
+      name: "Restaurant Platform",
+      designation: "React · Tailwind CSS",
+      src: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1600&auto=format&fit=crop",
+    },
+    {
+      name: "Restaurant — Dishes",
+      designation: "Fast Ordering Flow",
+      src: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1600&auto=format&fit=crop",
+    },
+    {
+      name: "Restaurant — Table View",
+      designation: "Bootstrap · JavaScript",
+      src: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1600&auto=format&fit=crop",
+    },
+  ],
+  [
+    {
+      name: "Interactive Portfolio",
+      designation: "Next.js · Three.js · WebGL",
+      src: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1600&auto=format&fit=crop",
+    },
+    {
+      name: "Portfolio — UI Craft",
+      designation: "shadcn/ui · Dark & Light",
+      src: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?q=80&w=1600&auto=format&fit=crop",
+    },
+    {
+      name: "Portfolio — Components",
+      designation: "Motion · Custom Shaders",
+      src: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=1600&auto=format&fit=crop",
+    },
+  ],
+];
+
 export default function AnimatedTestimonialsDemo() {
-  const testimonials = [
-    {
-      quote:
-        "The attention to detail and innovative features have completely transformed our workflow. This is exactly what we've been looking for.",
-      name: "Sarah Chen",
-      designation: "Product Manager at TechFlow",
-      src: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=3560&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    },
-    {
-      quote:
-        "Implementation was seamless and the results exceeded our expectations. The platform's flexibility is remarkable.",
-      name: "Michael Rodriguez",
-      designation: "CTO at InnovateSphere",
-      src: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=3540&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    },
-    {
-      quote:
-        "This solution has significantly improved our team's productivity. The intuitive interface makes complex tasks simple.",
-      name: "Emily Watson",
-      designation: "Operations Director at CloudScale",
-      src: "https://images.unsplash.com/photo-1623582854588-d60de57fa33f?q=80&w=3540&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    },
-    {
-      quote:
-        "Outstanding support and robust features. It's rare to find a product that delivers on all its promises.",
-      name: "James Kim",
-      designation: "Engineering Lead at DataPro",
-      src: "https://images.unsplash.com/photo-1636041293178-808a6762ab39?q=80&w=3464&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    },
-    {
-      quote:
-        "The scalability and performance have been game-changing for our organization. Highly recommend to any growing business.",
-      name: "Lisa Thompson",
-      designation: "VP of Technology at FutureNet",
-      src: "https://images.unsplash.com/photo-1624561172888-ac93c696e10c?q=80&w=2592&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    },
-  ];
-  return <AnimatedTestimonials testimonials={testimonials} />;
+  return (
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+      {projectShowcases.map((slides, index) => (
+        <AnimatedTestimonials key={index} testimonials={slides} />
+      ))}
+    </div>
+  );
 }
