@@ -436,10 +436,10 @@ const paintFace = (canvas, image, color, fit, lines, telegram, frontHandle) => {
     const mutedInk = luminance(color) > 0.5 ? '#6b7280' : '#a1a1aa';
     const ruleInk = luminance(color) > 0.5 ? 'rgba(17, 17, 21, 0.12)' : 'rgba(255, 255, 255, 0.16)';
 
-    // Draw centered larger black logo on pure white background (pixel-inverted for 100% iOS Safari support)
+    // Draw centered black logo on pure white background (pixel-inverted for 100% iOS Safari support)
     if (image) {
-      const maxW = w * 0.96;
-      const maxH = h * 0.52;
+      const maxW = w * 0.78;
+      const maxH = h * 0.34;
       const scale = Math.min(maxW / image.width, maxH / image.height);
       const dw = Math.round(image.width * scale);
       const dh = Math.round(image.height * scale);
@@ -454,7 +454,6 @@ const paintFace = (canvas, image, color, fit, lines, telegram, frontHandle) => {
         const data = imgData.data;
         for (let i = 0; i < data.length; i += 4) {
           const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          // Dark background (low lum) -> transparent/white; bright logo (high lum) -> crisp black
           const inv = 255 - lum;
           const v = inv > 190 ? 255 : inv < 95 ? 17 : Math.round(((inv - 95) / 95) * 238 + 17);
           data[i] = v;
@@ -463,76 +462,124 @@ const paintFace = (canvas, image, color, fit, lines, telegram, frontHandle) => {
           data[i + 3] = v >= 250 ? 0 : 255;
         }
         octx.putImageData(imgData, 0, 0);
-        ctx.drawImage(off, (w - dw) / 2, h * 0.1 + (maxH - dh) / 2);
+        ctx.drawImage(off, (w - dw) / 2, h * 0.11 + (maxH - dh) / 2);
       }
     }
 
     // Subtle divider
     ctx.fillStyle = ruleInk;
-    ctx.fillRect(w * 0.24, h * 0.63, w * 0.52, 3);
+    ctx.fillRect(w * 0.18, h * 0.46, w * 0.64, 2.5);
 
-    // Contact label
+    // Contact label + phone numbers
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = mutedInk;
-    ctx.font = `600 ${Math.round(w * 0.032)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-    ctx.fillText('CONTACT', w / 2, h * 0.68);
+    ctx.font = `600 ${Math.round(w * 0.028)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.fillText('CONTACT', w / 2, h * 0.495);
 
-    // Phone numbers
     ctx.fillStyle = darkInk;
-    ctx.font = `700 ${Math.round(w * 0.052)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.font = `700 ${Math.round(w * 0.044)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
     (lines || []).forEach((line, idx) => {
-      ctx.fillText(String(line), w / 2, h * 0.745 + idx * (w * 0.078));
+      ctx.fillText(String(line), w / 2, h * 0.54 + idx * (h * 0.044));
     });
 
-    // Telegram handle with vector Telegram icon
-    if (telegram) {
-      const tgY = h * 0.895;
-      const fontSize = Math.round(w * 0.048);
-      ctx.font = `700 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      const textWidth = ctx.measureText(String(telegram)).width;
-      const iconSize = Math.round(w * 0.068);
-      const gap = Math.round(w * 0.022);
-      const totalWidth = iconSize + gap + textWidth;
-      const startX = (w - totalWidth) / 2;
+    // Subtle second divider before socials
+    ctx.fillStyle = ruleInk;
+    ctx.fillRect(w * 0.18, h * 0.625, w * 0.64, 2);
 
-      // Telegram blue circle
-      const cx = startX + iconSize / 2;
-      const cy = tgY;
-      const r = iconSize / 2;
+    // All 5 Social Media Rows with vector brand icons
+    const socialRows = [
+      { kind: 'telegram', label: telegram || '@hamasha027', color: '#229ED9' },
+      { kind: 'instagram', label: '@hamasha027', color: '#E1306C' },
+      { kind: 'snapchat', label: 'hama_sha05', color: '#FACC15' },
+      { kind: 'whatsapp', label: '07719776307', color: '#25D366' },
+      { kind: 'facebook', label: 'Mohammed Kh Hassan', color: '#1877F2' }
+    ];
+
+    const startY = h * 0.675;
+    const rowStep = h * 0.058;
+    const iconSize = Math.round(w * 0.056);
+    const r = iconSize / 2;
+    const gap = Math.round(w * 0.026);
+    const fontSize = Math.round(w * 0.04);
+
+    socialRows.forEach((row, idx) => {
+      const cy = startY + idx * rowStep;
+      ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      const textWidth = ctx.measureText(row.label).width;
+      const totalRowW = iconSize + gap + textWidth;
+      const rowLeftX = (w - totalRowW) / 2;
+      const cx = rowLeftX + r;
+      const textX = rowLeftX + iconSize + gap;
+
       ctx.save();
+      // Brand colored badge
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#229ED9';
+      ctx.fillStyle = row.color;
       ctx.fill();
 
-      // White paper plane inside circle
-      ctx.beginPath();
-      ctx.moveTo(cx - r * 0.48, cy + r * 0.02);
-      ctx.lineTo(cx + r * 0.44, cy - r * 0.36);
-      ctx.lineTo(cx + r * 0.24, cy + r * 0.44);
-      ctx.lineTo(cx - r * 0.05, cy + r * 0.16);
-      ctx.lineTo(cx - r * 0.48, cy + r * 0.02);
-      ctx.closePath();
+      // Crisp brand glyph inside badge
       ctx.fillStyle = '#ffffff';
-      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(2, r * 0.15);
 
-      // Subtle inner fold
-      ctx.beginPath();
-      ctx.moveTo(cx - r * 0.05, cy + r * 0.16);
-      ctx.lineTo(cx + r * 0.32, cy - r * 0.22);
-      ctx.lineTo(cx - r * 0.18, cy + r * 0.1);
-      ctx.closePath();
-      ctx.fillStyle = '#d2eaf7';
-      ctx.fill();
+      if (row.kind === 'telegram') {
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.48, cy + r * 0.02);
+        ctx.lineTo(cx + r * 0.44, cy - r * 0.36);
+        ctx.lineTo(cx + r * 0.24, cy + r * 0.44);
+        ctx.lineTo(cx - r * 0.05, cy + r * 0.16);
+        ctx.closePath();
+        ctx.fill();
+      } else if (row.kind === 'instagram') {
+        const s = r * 0.92;
+        ctx.beginPath();
+        ctx.roundRect(cx - s / 2, cy - s / 2, s, s, r * 0.26);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.24, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx + r * 0.28, cy - r * 0.28, r * 0.07, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (row.kind === 'snapchat') {
+        // Simple ghost silhouette in dark outline/white fill
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#111115';
+        ctx.lineWidth = Math.max(1.8, r * 0.11);
+        ctx.beginPath();
+        ctx.arc(cx, cy - r * 0.14, r * 0.36, Math.PI, 0, false);
+        ctx.lineTo(cx + r * 0.42, cy + r * 0.34);
+        ctx.quadraticCurveTo(cx, cy + r * 0.48, cx - r * 0.42, cy + r * 0.34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (row.kind === 'whatsapp') {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.52, 0.35 * Math.PI, 2.05 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.46, cy + r * 0.46);
+        ctx.lineTo(cx - r * 0.32, cy + r * 0.14);
+        ctx.lineTo(cx - r * 0.14, cy + r * 0.32);
+        ctx.closePath();
+        ctx.fill();
+      } else if (row.kind === 'facebook') {
+        ctx.font = `800 ${Math.round(r * 1.45)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('f', cx + r * 0.04, cy + r * 0.08);
+      }
       ctx.restore();
 
-      // Telegram username text
+      // Handle text
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = darkInk;
-      ctx.fillText(String(telegram), startX + iconSize + gap, tgY);
-    }
+      ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.fillText(row.label, textX, cy);
+    });
     return;
   }
 

@@ -58,7 +58,7 @@ export function ViewCounter() {
     >
       <Eye className="animate-eye-blink size-3.5 text-emerald-500" />
       <span className="tabular-nums">
-        {views !== null ? views.toLocaleString() : "…"}
+        {views !== null ? views.toLocaleString("en-US") : "…"}
       </span>
     </span>
   );
