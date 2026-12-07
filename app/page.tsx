@@ -120,22 +120,10 @@ export default function Home() {
             />
           </div>
 
-          <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pb-28 sm:pt-20 lg:px-8">
+          <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-4 sm:px-6 sm:pb-28 sm:pt-20 lg:px-8">
             <div className="grid items-center gap-12 lg:grid-cols-12">
               <div className="flex flex-col gap-6 lg:col-span-7">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <Badge variant="accent" className="px-3.5 py-1 text-xs">
-                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-                    Available for Freelance &amp; Projects
-                  </Badge>
-                  <Badge
-                    variant="outline"
-                    className="px-3 py-1 text-xs text-muted-foreground backdrop-blur-sm"
-                  >
-                    <MapPin className="size-3 text-violet-500" />
-                    Sulaymaniyah, Qalatdizah
-                  </Badge>
-                </div>
+             
 
                 <div className="space-y-4">
                   <div className="flex flex-col -space-y-3 sm:-space-y-4">
@@ -192,6 +180,20 @@ export default function Home() {
                     <span className="font-medium text-foreground">Next.js</span>{" "}
                     engineering to ship polished digital experiences.
                   </p>
+                </div>
+
+                   <div className="flex flex items-center gap-2.5">
+                  <Badge variant="accent" className="px-3.5 py-1 text-xs">
+                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                    Available Freelance &amp; Projects
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className="px-3 py-1 text-xs text-muted-foreground backdrop-blur-sm"
+                  >
+                    <MapPin className="size-3 text-violet-500" />
+                    Sulaymaniyah, Qalatdizah
+                  </Badge>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">

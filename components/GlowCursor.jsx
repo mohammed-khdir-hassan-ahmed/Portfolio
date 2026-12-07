@@ -898,6 +898,56 @@ const GlowCursor = ({
       wake();
     };
 
+    const onTouchStart = event => {
+      const touch = event.touches?.[0];
+      if (!touch) return;
+      const rect = container.getBoundingClientRect();
+      const x = touch.clientX - rect.left;
+      const y = touch.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+      state.emitter.x = x;
+      state.emitter.y = y;
+      state.emitter.px = x;
+      state.emitter.py = y;
+      state.emitter.vx = 0;
+      state.emitter.vy = 0;
+      state.pointer.x = x;
+      state.pointer.y = y;
+      state.pointer.inside = true;
+      state.ready = true;
+      const s = settingsRef.current;
+      if (s.clickBurst && s.enabled) state.bursts.push([x, y]);
+      wake();
+    };
+
+    const onTouchMove = event => {
+      const touch = event.touches?.[0];
+      if (!touch) return;
+      const rect = container.getBoundingClientRect();
+      const x = touch.clientX - rect.left;
+      const y = touch.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+      if (!state.ready) {
+        state.emitter.x = x;
+        state.emitter.y = y;
+        state.emitter.px = x;
+        state.emitter.py = y;
+        state.emitter.vx = 0;
+        state.emitter.vy = 0;
+        state.ready = true;
+      }
+      state.pointer.x = x;
+      state.pointer.y = y;
+      state.pointer.inside = true;
+      wake();
+    };
+
+    const onTouchEnd = () => {
+      state.pointer.inside = false;
+      state.ready = false;
+      wake();
+    };
+
     const onVisibility = () => {
       last = 0;
       wake();
@@ -918,6 +968,10 @@ const GlowCursor = ({
     intersection.observe(container);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibility);
     resize();
@@ -930,6 +984,10 @@ const GlowCursor = ({
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
       release();
