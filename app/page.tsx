@@ -103,6 +103,7 @@ export default function Home() {
           <div className="pointer-events-none absolute inset-0 z-20 hidden lg:block">
             <Lanyard
               frontImage="/image/lanyard-card.jpg"
+              frontHandle="@hamasha027"
               backImage="/image/logo.png"
               backLines={["07719776307", "07510278487"]}
               backTelegram="@hamasha027"
@@ -225,6 +226,7 @@ export default function Home() {
               <div className="pointer-events-none relative z-20 -mx-4 -mt-8 -mb-[440px] h-[860px] w-screen sm:-mx-6 lg:hidden">
                 <Lanyard
                   frontImage="/image/lanyard-card.jpg"
+                  frontHandle="@hamasha027"
                   backImage="/image/logo.png"
                   backLines={["07719776307", "07510278487"]}
                   backTelegram="@hamasha027"

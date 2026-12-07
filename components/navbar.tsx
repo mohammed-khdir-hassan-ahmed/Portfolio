@@ -107,11 +107,10 @@ export function Navbar() {
 
         {/* Collapsible Dropdown Panel */}
         <div
-          className={`overflow-hidden transition-all duration-300 ease-out ${
-            mobileOpen
-              ? "mt-2 max-h-96 opacity-100"
-              : "pointer-events-none max-h-0 opacity-0"
-          }`}
+          className={`overflow-hidden transition-all duration-300 ease-out ${mobileOpen
+            ? "mt-2 max-h-96 opacity-100"
+            : "pointer-events-none max-h-0 opacity-0"
+            }`}
         >
           <nav
             aria-label="Mobile navigation"
@@ -128,17 +127,15 @@ export function Navbar() {
                         setActiveIndex(idx);
                         setMobileOpen(false);
                       }}
-                      className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
-                        isActive
-                          ? "bg-violet-600 text-white shadow-sm"
-                          : "text-foreground/80 hover:bg-accent hover:text-foreground"
-                      }`}
+                      className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${isActive
+                        ? "bg-violet-600 text-white shadow-sm"
+                        : "text-foreground/80 hover:bg-accent hover:text-foreground"
+                        }`}
                     >
                       <span>{item.label}</span>
                       <span
-                        className={`size-1.5 rounded-full ${
-                          isActive ? "bg-white" : "bg-transparent"
-                        }`}
+                        className={`size-1.5 rounded-full ${isActive ? "bg-white" : "bg-transparent"
+                          }`}
                       />
                     </a>
                   </li>

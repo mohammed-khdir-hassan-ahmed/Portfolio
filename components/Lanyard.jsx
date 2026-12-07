@@ -423,7 +423,7 @@ const drawFitted = (ctx, image, width, height, fit) => {
   ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
 };
 
-const paintFace = (canvas, image, color, fit, lines, telegram) => {
+const paintFace = (canvas, image, color, fit, lines, telegram, frontHandle) => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.fillStyle = toCss(color);
@@ -537,6 +537,21 @@ const paintFace = (canvas, image, color, fit, lines, telegram) => {
   }
 
   if (image) drawFitted(ctx, image, canvas.width, canvas.height, fit);
+
+  if (frontHandle) {
+    const w = canvas.width;
+    const h = canvas.height;
+    // Cleanly cover old top-right handle on the white card background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(w * 0.54, h * 0.04, w * 0.44, h * 0.1);
+
+    // Draw new crisp handle in top-right corner
+    ctx.fillStyle = '#8b8e95';
+    ctx.font = `600 ${Math.round(w * 0.042)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(frontHandle), w * 0.92, h * 0.095);
+  }
 };
 
 const paintStrap = (canvas, image, color) => {
@@ -896,6 +911,7 @@ const paintMosaicFrame = (canvas, grid, time) => {
 
 const Lanyard = ({
   frontImage,
+  frontHandle,
   frontMosaic = false,
   backImage,
   backLines,
@@ -927,6 +943,7 @@ const Lanyard = ({
 
   settingsRef.current = {
     frontImage,
+    frontHandle,
     frontMosaic,
     backImage,
     backLines,
@@ -1102,7 +1119,7 @@ const Lanyard = ({
         lastMosaicPaint = time;
       } else {
         mosaicGrid = null;
-        paintFace(frontCanvas, images.front, color, s.imageFit);
+        paintFace(frontCanvas, images.front, color, s.imageFit, undefined, undefined, s.frontHandle);
       }
       paintFace(backCanvas, images.back || images.front, color, s.imageFit, s.backLines, s.backTelegram);
       frontTexture.needsUpdate = true;
@@ -1189,7 +1206,7 @@ const Lanyard = ({
           repaintStrap();
         });
       }
-      const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}|${s.frontMosaic}|${JSON.stringify(s.backLines || [])}|${s.backTelegram || ''}`;
+      const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}|${s.frontMosaic}|${s.frontHandle || ''}|${JSON.stringify(s.backLines || [])}|${s.backTelegram || ''}`;
       if (faceKey !== applied.faceKey) paintFaces();
       if (s.strapColor !== applied.strapColor) repaintStrap();
 
