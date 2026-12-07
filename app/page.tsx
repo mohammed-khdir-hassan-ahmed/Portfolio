@@ -17,6 +17,13 @@ import {
   Utensils,
   Workflow,
 } from "lucide-react";
+import {
+  SiInstagram,
+  SiSnapchat,
+  SiWhatsapp,
+  SiFacebook,
+  SiTelegram,
+} from "react-icons/si";
 import { Navbar } from "@/components/navbar";
 import { CopyEmailButton } from "@/components/copy-email-button";
 import { GrainMass } from "@/components/grain-mass";
@@ -81,6 +88,44 @@ const languages = [
   { name: "English", level: 60, bar: "from-sky-500 to-emerald-500" },
 ];
 
+const socials = [
+  {
+    name: "Instagram",
+    handle: "@hamasha027",
+    href: "https://www.instagram.com/hamasha027?bqrl=Y2VpcXliOHVzOGx2&utm_source=qr",
+    icon: SiInstagram,
+    color: "text-[#E1306C]",
+  },
+  {
+    name: "Snapchat",
+    handle: "hama_sha05",
+    href: "https://www.snapchat.com/add/hama_sha05",
+    icon: SiSnapchat,
+    color: "text-amber-500 dark:text-[#FFFC00]",
+  },
+  {
+    name: "WhatsApp",
+    handle: "07719776307",
+    href: "https://wa.me/9647719776307",
+    icon: SiWhatsapp,
+    color: "text-[#25D366]",
+  },
+  {
+    name: "Facebook",
+    handle: "Mohammed Kh Hassan",
+    href: "https://www.facebook.com/share/1CWEaJbcAn/?mibextid=wwXIfr",
+    icon: SiFacebook,
+    color: "text-[#1877F2]",
+  },
+  {
+    name: "Telegram",
+    handle: "@hamasha027",
+    href: "https://t.me/hamasha027",
+    icon: SiTelegram,
+    color: "text-[#229ED9]",
+  },
+];
+
 export default function Home() {
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip">
@@ -104,7 +149,7 @@ export default function Home() {
           <div className="pointer-events-none absolute inset-0 z-20 hidden lg:block">
             <Lanyard
               frontImage="/image/lanyard-card.jpg"
-              frontHandle="@hamasha027"
+              frontHandle=""
               backImage="/image/logo.png"
               backLines={["07719776307", "07510278487"]}
               backTelegram="@hamasha027"
@@ -227,7 +272,7 @@ export default function Home() {
               <div className="pointer-events-none relative z-20 -mx-4 -mt-8 -mb-[440px] h-[860px] w-screen sm:-mx-6 lg:hidden">
                 <Lanyard
                   frontImage="/image/lanyard-card.jpg"
-                  frontHandle="@hamasha027"
+                  frontHandle=""
                   backImage="/image/logo.png"
                   backLines={["07719776307", "07510278487"]}
                   backTelegram="@hamasha027"
@@ -480,6 +525,37 @@ export default function Home() {
                     </div>
                   </div>
                 </div>
+
+                {/* Social Media Links */}
+                <div className="mt-8 border-t border-border/60 pt-7">
+                  <p className="mb-3.5 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                    Social Media
+                  </p>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+                    {socials.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <a
+                          key={item.name}
+                          href={item.href}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="group flex items-center gap-3 rounded-2xl border border-border/70 bg-secondary/40 px-3.5 py-3 transition-all hover:-translate-y-0.5 hover:border-violet-500/40 hover:bg-accent"
+                        >
+                          <Icon className={`size-5 shrink-0 ${item.color}`} />
+                          <div className="min-w-0">
+                            <p className="text-[11px] text-muted-foreground">
+                              {item.name}
+                            </p>
+                            <p className="truncate text-xs font-medium">
+                              {item.handle}
+                            </p>
+                          </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
               </Card>
             </div>
           </div>
@@ -489,9 +565,24 @@ export default function Home() {
       <footer className="border-t border-border/60 py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
           <p>© 2026 Mohammed Kh. Hassan. All rights reserved.</p>
-          <p className="font-mono">
-            Built with Next.js, Tailwind CSS &amp; shadcn/ui
-          </p>
+          <div className="flex items-center gap-3">
+            {socials.map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={item.name}
+                  title={`${item.name}: ${item.handle}`}
+                  className="flex size-8 items-center justify-center rounded-full border border-border/70 bg-card/70 transition-all hover:scale-110 hover:border-violet-500/40"
+                >
+                  <Icon className={`size-4 ${item.color}`} />
+                </a>
+              );
+            })}
+          </div>
         </div>
       </footer>
 

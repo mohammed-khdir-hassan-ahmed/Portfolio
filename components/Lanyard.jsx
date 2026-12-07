@@ -538,19 +538,20 @@ const paintFace = (canvas, image, color, fit, lines, telegram, frontHandle) => {
 
   if (image) drawFitted(ctx, image, canvas.width, canvas.height, fit);
 
-  if (frontHandle) {
+  if (frontHandle !== undefined) {
     const w = canvas.width;
     const h = canvas.height;
-    // Cleanly cover old top-right handle on the white card background
+    // Cleanly cover the entire top white area above the portrait (erases baked-in @mohammedkh)
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(w * 0.54, h * 0.04, w * 0.44, h * 0.1);
+    ctx.fillRect(0, 0, w, h * 0.22);
 
-    // Draw new crisp handle in top-right corner
-    ctx.fillStyle = '#8b8e95';
-    ctx.font = `600 ${Math.round(w * 0.042)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(frontHandle), w * 0.92, h * 0.095);
+    if (String(frontHandle).trim()) {
+      ctx.fillStyle = '#8b8e95';
+      ctx.font = `600 ${Math.round(w * 0.042)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(frontHandle), w * 0.92, h * 0.095);
+    }
   }
 };
 
