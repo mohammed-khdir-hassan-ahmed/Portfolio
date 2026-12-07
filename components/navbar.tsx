@@ -99,7 +99,7 @@ export function Navbar() {
               className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border/80 bg-background/80 px-3 font-mono text-xs font-medium text-foreground transition-colors hover:bg-accent cursor-pointer"
             >
               <Globe className="size-3.5 text-violet-500" />
-              <span>{lang === "EN" ? "کوردی" : "EN"}</span>
+              <span>{lang === "EN" ? "KU" : "EN"}</span>
             </button>
             <ModeToggle />
           </div>
