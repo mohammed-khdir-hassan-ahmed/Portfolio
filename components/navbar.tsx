@@ -71,7 +71,16 @@ export function Navbar() {
           />
         </div>
 
-        <div className="shrink-0">
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            aria-label="Switch language"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border/80 bg-card/80 px-3 font-mono text-xs font-medium text-foreground shadow-sm backdrop-blur-xl transition-colors hover:bg-accent cursor-pointer"
+          >
+            <Globe className="size-3.5 text-violet-500" />
+            <span>{lang === "EN" ? "KU" : "EN"}</span>
+          </button>
           <ModeToggle />
         </div>
       </div>
