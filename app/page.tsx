@@ -25,6 +25,7 @@ import { ThemeSpecularButton } from "@/components/theme-specular-button";
 import { ScrollToTopSling } from "@/components/scroll-to-top-sling";
 import { ThemeGlowCursor } from "@/components/theme-glow-cursor";
 import { TechLogoLoop } from "@/components/tech-logo-loop";
+import AnimatedTestimonialsDemo from "@/components/animated-testimonials-demo";
 import TechText from "@/components/TechText";
 import Lanyard from "@/components/Lanyard";
 import { Badge } from "@/components/ui/badge";
@@ -499,6 +500,22 @@ export default function Home() {
               </Badge>
             </Card>
           </div>
+        </section>
+
+        {/* Testimonials Section */}
+        <section
+          id="testimonials"
+          className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8"
+        >
+          <div className="mb-4 space-y-2 text-center">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
+              Testimonials
+            </p>
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              What People Say
+            </h2>
+          </div>
+          <AnimatedTestimonialsDemo />
         </section>
 
         {/* Experience, Education & Languages */}
