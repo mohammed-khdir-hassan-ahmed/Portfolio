@@ -53,15 +53,15 @@ function detectIPhoneModel(): string | undefined {
   const iphoneMap: Record<string, string> = {
     "440x956@3": "iPhone 16 Pro Max",
     "402x874@3": "iPhone 16 Pro",
-    "430x932@3": "iPhone 14 Pro Max / 15 Pro Max / 16 Plus",
-    "393x852@3": "iPhone 14 Pro / 15 / 15 Pro / 16",
-    "428x926@3": "iPhone 12 Pro Max / 13 Pro Max / 14 Plus",
-    "390x844@3": "iPhone 12 / 13 / 14",
-    "414x896@3": "iPhone XS Max / 11 Pro Max",
-    "414x896@2": "iPhone XR / 11",
-    "375x812@3": "iPhone X / XS / 11 Pro / 13 mini",
+    "430x932@3": "iPhone 14 Pro Max",
+    "393x852@3": "iPhone 15 Pro",
+    "428x926@3": "iPhone 13 Pro Max",
+    "390x844@3": "iPhone 13",
+    "414x896@3": "iPhone 11 Pro Max",
+    "414x896@2": "iPhone 11",
+    "375x812@3": "iPhone 11 Pro",
     "414x736@3": "iPhone 8 Plus",
-    "375x667@2": "iPhone SE / 8",
+    "375x667@2": "iPhone SE",
   };
 
   return iphoneMap[key] || "iPhone";

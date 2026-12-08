@@ -48,6 +48,10 @@ interface DashboardData {
   visits: VisitRecord[];
 }
 
+interface GroupedVisit extends VisitRecord {
+  visitCount: number;
+}
+
 const LAST_SEEN_KEY = "portfolio_dashboard_last_seen_id";
 
 export default function DashboardPage() {
@@ -158,14 +162,37 @@ export default function DashboardPage() {
     router.replace("/login");
   }
 
+  const groupedVisits = React.useMemo<GroupedVisit[]>(() => {
+    if (!data?.visits) return [];
+    const map = new Map<string, GroupedVisit>();
+    for (const v of data.visits) {
+      // Normalize legacy slash-separated iPhone names into clean single name
+      const cleanModel = (v.device_model || "Unknown").split(" / ")[0].trim();
+      const key = `${v.ip}|${cleanModel}|${v.os}|${v.browser}`;
+      const existing = map.get(key);
+      if (existing) {
+        existing.visitCount += 1;
+        if (v.id > existing.id) {
+          existing.id = v.id;
+          existing.visited_at = v.visited_at;
+        }
+      } else {
+        map.set(key, {
+          ...v,
+          device_model: cleanModel,
+          visitCount: 1,
+        });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => b.id - a.id);
+  }, [data]);
+
   const newVisitsCount = React.useMemo(() => {
-    if (!data?.visits) return 0;
-    return data.visits.filter((v) => v.id > lastSeenId).length;
-  }, [data, lastSeenId]);
+    return groupedVisits.filter((v) => v.id > lastSeenId).length;
+  }, [groupedVisits, lastSeenId]);
 
   const filteredVisits = React.useMemo(() => {
-    if (!data?.visits) return [];
-    let list = data.visits;
+    let list = groupedVisits;
     if (filterMode === "new") {
       list = list.filter((v) => v.id > lastSeenId);
     }
@@ -188,7 +215,7 @@ export default function DashboardPage() {
         .toLowerCase()
         .includes(q)
     );
-  }, [data, query, filterMode, lastSeenId]);
+  }, [groupedVisits, query, filterMode, lastSeenId]);
 
   if (loading) {
     return (
@@ -376,8 +403,8 @@ export default function DashboardPage() {
               <div>
                 <h2 className="text-base font-semibold">Visitor Log Table</h2>
                 <p className="text-xs text-muted-foreground">
-                  Showing {filteredVisits.length.toLocaleString("en-US")} of{" "}
-                  {(data?.visits.length ?? 0).toLocaleString("en-US")} latest visits
+                  Showing {filteredVisits.length.toLocaleString("en-US")} unique devices (
+                  {(data?.visits.length ?? 0).toLocaleString("en-US")} total visits)
                 </p>
               </div>
 
@@ -391,7 +418,7 @@ export default function DashboardPage() {
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  All ({data?.visits.length ?? 0})
+                  All ({groupedVisits.length})
                 </button>
                 <button
                   type="button"
@@ -448,14 +475,14 @@ export default function DashboardPage() {
                         {visit.device_model || "Unknown"}
                       </span>
                       <div className="flex items-center gap-1.5">
+                        <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 font-mono text-[10px] font-bold text-violet-600 dark:text-violet-400">
+                          {visit.visitCount}×
+                        </span>
                         {isNew && (
                           <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">
                             NEW
                           </span>
                         )}
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          #{visit.id}
-                        </span>
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
@@ -491,8 +518,8 @@ export default function DashboardPage() {
             <table className="w-full min-w-[860px] text-left text-xs">
               <thead className="border-b border-border/70 bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-3">#</th>
-                  <th className="px-4 py-3">Time</th>
+                  <th className="px-4 py-3">Visits</th>
+                  <th className="px-4 py-3">Last Seen</th>
                   <th className="px-4 py-3">Device Model</th>
                   <th className="px-4 py-3">Device &amp; OS</th>
                   <th className="px-4 py-3">Browser</th>
@@ -522,9 +549,11 @@ export default function DashboardPage() {
                           isNew ? "bg-emerald-500/5" : ""
                         }`}
                       >
-                        <td className="px-4 py-3 font-mono text-muted-foreground">
+                        <td className="px-4 py-3 font-mono">
                           <div className="flex items-center gap-1.5">
-                            <span>#{visit.id}</span>
+                            <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[11px] font-bold text-violet-600 dark:text-violet-400">
+                              {visit.visitCount}×
+                            </span>
                             {isNew && (
                               <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
                                 NEW
