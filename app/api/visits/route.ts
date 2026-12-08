@@ -92,6 +92,8 @@ export async function POST(request: NextRequest) {
     const city = decodeURIComponent(
       request.headers.get("x-vercel-ip-city") || "Unknown"
     );
+    const latitude = (request.headers.get("x-vercel-ip-latitude") || "").trim();
+    const longitude = (request.headers.get("x-vercel-ip-longitude") || "").trim();
     const userAgent = request.headers.get("user-agent") || "";
     const { deviceType, deviceModel: parsedModel, os, browser } = parseUserAgent(userAgent);
     const chModel = request.headers
@@ -117,11 +119,11 @@ export async function POST(request: NextRequest) {
 
     await sql`
       INSERT INTO portfolio_visits (
-        ip, country, city, device_type, device_model, os, browser,
+        ip, country, city, latitude, longitude, device_type, device_model, os, browser,
         user_agent, referrer, screen, language, path
       )
       VALUES (
-        ${ip}, ${country}, ${city}, ${deviceType}, ${deviceModel}, ${os}, ${browser},
+        ${ip}, ${country}, ${city}, ${latitude}, ${longitude}, ${deviceType}, ${deviceModel}, ${os}, ${browser},
         ${userAgent.slice(0, 300)}, ${referrer.slice(0, 200)}, ${screen}, ${language}, ${path}
       )
     `;
@@ -163,7 +165,7 @@ export async function GET() {
 
     const visits = (await sql`
       SELECT
-        id, ip, country, city, device_type, device_model, os, browser,
+        id, ip, country, city, latitude, longitude, device_type, device_model, os, browser,
         user_agent, referrer, screen, language, path, visited_at
       FROM portfolio_visits
       ORDER BY visited_at DESC

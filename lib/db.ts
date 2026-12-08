@@ -43,6 +43,16 @@ export async function ensureVisitsTable() {
     ADD COLUMN IF NOT EXISTS device_model TEXT NOT NULL DEFAULT 'Unknown'
   `;
 
+  await sql`
+    ALTER TABLE portfolio_visits
+    ADD COLUMN IF NOT EXISTS latitude TEXT NOT NULL DEFAULT ''
+  `;
+
+  await sql`
+    ALTER TABLE portfolio_visits
+    ADD COLUMN IF NOT EXISTS longitude TEXT NOT NULL DEFAULT ''
+  `;
+
   tableReady = true;
   return sql;
 }
@@ -52,6 +62,8 @@ export interface VisitRecord {
   ip: string;
   country: string;
   city: string;
+  latitude: string;
+  longitude: string;
   device_type: string;
   device_model: string;
   os: string;

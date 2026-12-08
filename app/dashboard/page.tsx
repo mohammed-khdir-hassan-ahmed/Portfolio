@@ -12,6 +12,7 @@ import {
   Eye,
   Globe,
   LogOut,
+  MapPin,
   Monitor,
   RefreshCw,
   Search,
@@ -26,6 +27,8 @@ interface VisitRecord {
   ip: string;
   country: string;
   city: string;
+  latitude?: string;
+  longitude?: string;
   device_type: string;
   device_model: string;
   os: string;
@@ -53,6 +56,27 @@ interface GroupedVisit extends VisitRecord {
 }
 
 const LAST_SEEN_KEY = "portfolio_dashboard_last_seen_id";
+
+function getGoogleMapsUrl(visit: VisitRecord): string | null {
+  if (visit.latitude && visit.longitude) {
+    return `https://www.google.com/maps?q=${encodeURIComponent(
+      `${visit.latitude},${visit.longitude}`
+    )}`;
+  }
+  if (visit.city && visit.city !== "Unknown") {
+    const q =
+      visit.country && visit.country !== "Unknown"
+        ? `${visit.city}, ${visit.country}`
+        : visit.city;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  }
+  if (visit.country && visit.country !== "Unknown") {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+      visit.country
+    )}`;
+  }
+  return null;
+}
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -495,6 +519,17 @@ export default function DashboardPage() {
                           ? `${visit.city}, ${visit.country}`
                           : visit.country}
                       </span>
+                      {getGoogleMapsUrl(visit) && (
+                        <a
+                          href={getGoogleMapsUrl(visit)!}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+                        >
+                          <MapPin className="size-3" />
+                          Google Maps
+                        </a>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
                       <span>{visit.ip}</span>
@@ -589,12 +624,26 @@ export default function DashboardPage() {
                           {visit.browser}
                         </td>
                         <td className="px-4 py-3">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Globe className="size-3 text-emerald-500" />
-                            {visit.city !== "Unknown"
-                              ? `${visit.city}, ${visit.country}`
-                              : visit.country}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Globe className="size-3 text-emerald-500" />
+                              {visit.city !== "Unknown"
+                                ? `${visit.city}, ${visit.country}`
+                                : visit.country}
+                            </span>
+                            {getGoogleMapsUrl(visit) && (
+                              <a
+                                href={getGoogleMapsUrl(visit)!}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                title="Open approximate location in Google Maps"
+                                className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+                              >
+                                <MapPin className="size-3" />
+                                Map
+                              </a>
+                            )}
+                          </div>
                         </td>
                         <td className="px-4 py-3 font-mono text-muted-foreground">
                           {visit.ip}
