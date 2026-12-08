@@ -33,6 +33,7 @@ import { ScrollToTopSling } from "@/components/scroll-to-top-sling";
 import { ThemeGlowCursor } from "@/components/theme-glow-cursor";
 import { TechLogoLoop } from "@/components/tech-logo-loop";
 import AnimatedTestimonialsDemo from "@/components/animated-testimonials-demo";
+import { CvSection } from "@/components/cv-section";
 import TechText from "@/components/TechText";
 import Lanyard from "@/components/Lanyard";
 import { Badge } from "@/components/ui/badge";
@@ -446,6 +447,9 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* CV Section */}
+        <CvSection />
 
         {/* Contact Section */}
         <section

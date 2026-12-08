@@ -3,28 +3,74 @@
 import * as React from "react";
 import { Eye } from "lucide-react";
 
-const COUNTER_ENDPOINT =
-  "https://api.counterapi.dev/v1/mohammed-kh-portfolio/views/up";
 const STORAGE_KEY = "portfolio_view_count";
-const BASE_VIEWS = 46;
+const BASE_VIEWS = 0;
 
-// Singleton promise so desktop + mobile instances only increment ONCE (+1) per page load
+// Singleton promise so desktop + mobile instances only record ONCE (+1) per page load
 let viewCountPromise: Promise<number> | null = null;
 
-function fetchViewCountOnce(): Promise<number> {
+async function detectClientDeviceModel(): Promise<string | undefined> {
+  try {
+    const nav = navigator as Navigator & {
+      userAgentData?: {
+        getHighEntropyValues?: (
+          hints: string[]
+        ) => Promise<{ model?: string; platform?: string }>;
+      };
+    };
+    if (nav.userAgentData?.getHighEntropyValues) {
+      const hints = await nav.userAgentData.getHighEntropyValues([
+        "model",
+        "platform",
+      ]);
+      const model = hints.model?.trim();
+      if (model) {
+        if (/^SM-/i.test(model)) return `Samsung ${model}`;
+        return model;
+      }
+    }
+  } catch {
+    // Fallback to server-side User-Agent parsing
+  }
+  return undefined;
+}
+
+function recordVisitOnce(): Promise<number> {
   if (viewCountPromise) return viewCountPromise;
 
   viewCountPromise = (async () => {
     try {
-      const res = await fetch(COUNTER_ENDPOINT, { cache: "no-store" });
-      if (!res.ok) throw new Error("Counter API error");
+      const deviceModel = await detectClientDeviceModel();
+      const payload = {
+        screen:
+          typeof window !== "undefined"
+            ? `${window.screen.width}x${window.screen.height}`
+            : "Unknown",
+        language:
+          typeof navigator !== "undefined" ? navigator.language : "Unknown",
+        referrer:
+          typeof document !== "undefined" && document.referrer
+            ? document.referrer
+            : "Direct",
+        path:
+          typeof window !== "undefined" ? window.location.pathname : "/",
+        deviceModel,
+      };
+
+      const res = await fetch("/api/visits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        cache: "no-store",
+      });
+
+      if (!res.ok) throw new Error("Visits API error");
       const data = (await res.json()) as { count?: number };
       if (typeof data.count === "number") {
-        const total = BASE_VIEWS + data.count;
         try {
-          window.localStorage.setItem(STORAGE_KEY, String(total));
+          window.localStorage.setItem(STORAGE_KEY, String(data.count));
         } catch {}
-        return total;
+        return data.count;
       }
       throw new Error("Invalid count");
     } catch {
@@ -47,7 +93,7 @@ export function ViewCounter() {
 
   React.useEffect(() => {
     let active = true;
-    fetchViewCountOnce().then((count) => {
+    recordVisitOnce().then((count) => {
       if (active) setViews(count);
     });
     return () => {
