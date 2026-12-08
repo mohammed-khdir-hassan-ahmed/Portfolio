@@ -97,7 +97,7 @@ async function detectClientDeviceModel(): Promise<string | undefined> {
 
 async function sendVisit(
   payload: Record<string, string | undefined>
-): Promise<{ id?: number; count?: number } | null> {
+): Promise<number | null> {
   const res = await fetch("/api/visits", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -105,37 +105,8 @@ async function sendVisit(
     cache: "no-store",
   });
   if (!res.ok) return null;
-  const data = (await res.json()) as { id?: number; count?: number };
-  return typeof data.count === "number" ? data : null;
-}
-
-function requestOptionalGpsUpdate(visitId: number | undefined) {
-  if (
-    !visitId ||
-    typeof navigator === "undefined" ||
-    !("geolocation" in navigator)
-  ) {
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      fetch("/api/visits", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: visitId,
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-        }),
-        cache: "no-store",
-      }).catch(() => {});
-    },
-    () => {
-      // User declined or GPS unavailable — keep IP approximate location
-    },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-  );
+  const data = (await res.json()) as { count?: number };
+  return typeof data.count === "number" ? data.count : null;
 }
 
 function recordVisitOnce(): Promise<number | null> {
@@ -165,26 +136,13 @@ function recordVisitOnce(): Promise<number | null> {
 
     try {
       const first = await sendVisit(payload);
-      if (first?.count !== undefined) {
-        requestOptionalGpsUpdate(first.id);
-        return first.count;
-      }
+      if (first !== null) return first;
       await new Promise((r) => setTimeout(r, 800));
-      const second = await sendVisit(payload);
-      if (second?.count !== undefined) {
-        requestOptionalGpsUpdate(second.id);
-        return second.count;
-      }
-      return null;
+      return await sendVisit(payload);
     } catch {
       try {
         await new Promise((r) => setTimeout(r, 800));
-        const retry = await sendVisit(payload);
-        if (retry?.count !== undefined) {
-          requestOptionalGpsUpdate(retry.id);
-          return retry.count;
-        }
-        return null;
+        return await sendVisit(payload);
       } catch {
         return null;
       }

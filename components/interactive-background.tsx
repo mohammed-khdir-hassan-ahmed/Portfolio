@@ -13,7 +13,10 @@ export function InteractiveBackground() {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReduced) return;
+    const isTouchOrSmall =
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.innerWidth < 1024;
+    if (prefersReduced || isTouchOrSmall) return;
 
     let targetX = window.innerWidth * 0.5;
     let targetY = window.innerHeight * 0.35;

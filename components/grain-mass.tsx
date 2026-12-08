@@ -49,7 +49,10 @@ export function GrainMass({
 
     const initParticles = () => {
       particles.length = 0;
-      const count = Math.min(density, Math.max(420, Math.floor((width * height) / 1400)));
+      const isMobile = window.innerWidth < 768;
+      const count = isMobile
+        ? Math.min(120, Math.floor((width * height) / 4500))
+        : Math.min(density, Math.max(420, Math.floor((width * height) / 1400)));
       for (let i = 0; i < count; i++) {
         const layer = i % layerCount;
         particles.push({
@@ -66,7 +69,8 @@ export function GrainMass({
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = window.innerWidth < 768;
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       width = Math.max(rect.width, 1);
       height = Math.max(rect.height, 1);
       canvas.width = Math.floor(width * dpr);

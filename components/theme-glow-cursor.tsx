@@ -7,12 +7,23 @@ import GlowCursor from "@/components/GlowCursor";
 export function ThemeGlowCursor() {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
+  const [isDesktop, setIsDesktop] = React.useState(false);
 
   React.useEffect(() => {
     setMounted(true);
+    const check = () =>
+      setIsDesktop(
+        window.innerWidth >= 1024 &&
+          !window.matchMedia("(pointer: coarse)").matches
+      );
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
   }, []);
 
-  const cursorTheme = mounted && resolvedTheme === "light" ? "light" : "dark";
+  if (!mounted || !isDesktop) return null;
+
+  const cursorTheme = resolvedTheme === "light" ? "light" : "dark";
 
   return (
     <div className="pointer-events-none fixed inset-0 z-40">
