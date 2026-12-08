@@ -247,7 +247,59 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card List */}
+          <div className="divide-y divide-border/60 md:hidden">
+            {filteredVisits.length === 0 ? (
+              <div className="px-4 py-10 text-center text-sm text-muted-foreground">
+                No visitor records found yet.
+              </div>
+            ) : (
+              filteredVisits.map((visit) => (
+                <div key={visit.id} className="space-y-2 p-4 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                      {visit.device_type === "Mobile" ? (
+                        <Smartphone className="size-3.5 text-sky-500" />
+                      ) : visit.device_type === "Tablet" ? (
+                        <Tablet className="size-3.5 text-violet-500" />
+                      ) : (
+                        <Monitor className="size-3.5 text-amber-500" />
+                      )}
+                      {visit.device_model || "Unknown"}
+                    </span>
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      #{visit.id}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                    <span className="rounded-full border border-border bg-background px-2 py-0.5">
+                      {visit.device_type} · {visit.os} · {visit.browser}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Globe className="size-3 text-emerald-500" />
+                      {visit.city !== "Unknown"
+                        ? `${visit.city}, ${visit.country}`
+                        : visit.country}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+                    <span>{visit.ip}</span>
+                    <span>
+                      {new Date(visit.visited_at).toLocaleString("en-US", {
+                        month: "short",
+                        day: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[820px] text-left text-xs">
               <thead className="border-b border-border/70 bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <tr>

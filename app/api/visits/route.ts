@@ -94,7 +94,11 @@ export async function POST(request: NextRequest) {
     );
     const userAgent = request.headers.get("user-agent") || "";
     const { deviceType, deviceModel: parsedModel, os, browser } = parseUserAgent(userAgent);
-    const clientModel = body.deviceModel?.trim();
+    const chModel = request.headers
+      .get("sec-ch-ua-model")
+      ?.replace(/^"|"$/g, "")
+      .trim();
+    const clientModel = body.deviceModel?.trim() || chModel;
     const deviceModel =
       clientModel && clientModel !== "Unknown"
         ? clientModel.slice(0, 80)
