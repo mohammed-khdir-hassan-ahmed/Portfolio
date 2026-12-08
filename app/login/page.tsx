@@ -84,8 +84,8 @@ export default function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="hamasha027@gmail.com"
-                  className="h-11 w-full rounded-xl border border-border bg-background/80 pr-4 pl-10 text-sm outline-none transition-colors focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                  placeholder="Example@gmail.com"
+                  className="h-11 w-full rounded-xl border border-border bg-background/80 pr-4 pl-10 text-sm outline-none transition-colors"
                 />
               </div>
             </div>
@@ -106,8 +106,8 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••"
-                  className="h-11 w-full rounded-xl border border-border bg-background/80 pr-11 pl-10 text-sm outline-none transition-colors focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                  placeholder="******"  
+                  className="h-11 w-full rounded-xl border border-border bg-background/80 pr-11 pl-10 text-sm outline-none transition-colors"
                 />
                 <button
                   type="button"
