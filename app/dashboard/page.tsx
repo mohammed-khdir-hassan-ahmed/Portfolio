@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  Bell,
+  BellRing,
+  CheckCheck,
   Clock,
   Eye,
   Globe,
@@ -13,7 +16,9 @@ import {
   RefreshCw,
   Search,
   Smartphone,
+  Sparkles,
   Tablet,
+  X,
 } from "lucide-react";
 
 interface VisitRecord {
@@ -43,6 +48,8 @@ interface DashboardData {
   visits: VisitRecord[];
 }
 
+const LAST_SEEN_KEY = "portfolio_dashboard_last_seen_id";
+
 export default function DashboardPage() {
   const router = useRouter();
   const [data, setData] = React.useState<DashboardData | null>(null);
@@ -50,12 +57,43 @@ export default function DashboardPage() {
   const [refreshing, setRefreshing] = React.useState(false);
   const [error, setError] = React.useState("");
   const [query, setQuery] = React.useState("");
+  const [filterMode, setFilterMode] = React.useState<"all" | "new">("all");
+  const [lastSeenId, setLastSeenId] = React.useState<number>(0);
+  const [toastVisit, setToastVisit] = React.useState<VisitRecord | null>(null);
+  const [notifPermission, setNotifPermission] = React.useState<string>("default");
+  const prevTopIdRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    try {
+      const saved = Number(window.localStorage.getItem(LAST_SEEN_KEY) || "0");
+      if (saved > 0) setLastSeenId(saved);
+    } catch {}
+    if (typeof window !== "undefined" && "Notification" in window) {
+      setNotifPermission(Notification.permission);
+    }
+  }, []);
+
+  const triggerNewVisitAlert = React.useCallback((visit: VisitRecord) => {
+    setToastVisit(visit);
+    if (
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      Notification.permission === "granted"
+    ) {
+      try {
+        new Notification("New Portfolio Visitor!", {
+          body: `${visit.device_model || visit.device_type} · ${
+            visit.city !== "Unknown" ? `${visit.city}, ${visit.country}` : visit.country
+          }`,
+        });
+      } catch {}
+    }
+  }, []);
 
   const loadData = React.useCallback(
-    async (isRefresh = false) => {
-      if (isRefresh) setRefreshing(true);
-      else setLoading(true);
-      setError("");
+    async (mode: "initial" | "manual" | "poll" = "initial") => {
+      if (mode === "manual") setRefreshing(true);
+      else if (mode === "initial") setLoading(true);
 
       try {
         const res = await fetch("/api/visits", { cache: "no-store" });
@@ -65,31 +103,75 @@ export default function DashboardPage() {
         }
         if (!res.ok) throw new Error("Failed to load visits");
         const json = (await res.json()) as DashboardData;
+        setError("");
         setData(json);
+
+        const newest = json.visits[0];
+        if (newest) {
+          if (
+            prevTopIdRef.current !== null &&
+            newest.id > prevTopIdRef.current
+          ) {
+            triggerNewVisitAlert(newest);
+          }
+          prevTopIdRef.current = newest.id;
+        }
       } catch {
-        setError("Could not load visitor analytics from Neon database.");
+        if (mode !== "poll") {
+          setError("Could not load visitor analytics from Neon database.");
+        }
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (mode === "initial") setLoading(false);
+        if (mode === "manual") setRefreshing(false);
       }
     },
-    [router]
+    [router, triggerNewVisitAlert]
   );
 
   React.useEffect(() => {
-    loadData(false);
+    loadData("initial");
+    const interval = setInterval(() => {
+      loadData("poll");
+    }, 10000);
+    return () => clearInterval(interval);
   }, [loadData]);
+
+  async function enableBrowserNotifications() {
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    const perm = await Notification.requestPermission();
+    setNotifPermission(perm);
+  }
+
+  function markAllAsSeen() {
+    const topId = data?.visits[0]?.id ?? 0;
+    if (topId > 0) {
+      setLastSeenId(topId);
+      try {
+        window.localStorage.setItem(LAST_SEEN_KEY, String(topId));
+      } catch {}
+    }
+    setToastVisit(null);
+  }
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     router.replace("/login");
   }
 
+  const newVisitsCount = React.useMemo(() => {
+    if (!data?.visits) return 0;
+    return data.visits.filter((v) => v.id > lastSeenId).length;
+  }, [data, lastSeenId]);
+
   const filteredVisits = React.useMemo(() => {
     if (!data?.visits) return [];
+    let list = data.visits;
+    if (filterMode === "new") {
+      list = list.filter((v) => v.id > lastSeenId);
+    }
     const q = query.trim().toLowerCase();
-    if (!q) return data.visits;
-    return data.visits.filter((v) =>
+    if (!q) return list;
+    return list.filter((v) =>
       [
         v.ip,
         v.country,
@@ -106,7 +188,7 @@ export default function DashboardPage() {
         .toLowerCase()
         .includes(q)
     );
-  }, [data, query]);
+  }, [data, query, filterMode, lastSeenId]);
 
   if (loading) {
     return (
@@ -121,6 +203,41 @@ export default function DashboardPage() {
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 text-foreground sm:px-6 lg:px-8">
+      {/* Live New Visit Toast Notification */}
+      {toastVisit && (
+        <div className="fixed top-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-emerald-500/40 bg-card/95 p-4 shadow-2xl backdrop-blur-xl">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500">
+                <BellRing className="size-4 animate-bounce" />
+              </div>
+              <div className="space-y-0.5 text-xs">
+                <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  سەردانکەری نوێ هات!
+                </p>
+                <p className="font-semibold text-foreground">
+                  {toastVisit.device_model || toastVisit.device_type}
+                </p>
+                <p className="text-muted-foreground">
+                  {toastVisit.city !== "Unknown"
+                    ? `${toastVisit.city}, ${toastVisit.country}`
+                    : toastVisit.country}{" "}
+                  · {toastVisit.browser}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastVisit(null)}
+              aria-label="Dismiss notification"
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -132,18 +249,44 @@ export default function DashboardPage() {
               <ArrowLeft className="size-3.5" />
               Back to Portfolio
             </Link>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Portfolio Visitor Dashboard
-            </h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                Portfolio Visitor Dashboard
+              </h1>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live
+              </span>
+            </div>
             <p className="text-xs text-muted-foreground sm:text-sm">
               Live visitor logs connected to Neon PostgreSQL
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {notifPermission !== "granted" && (
+              <button
+                type="button"
+                onClick={enableBrowserNotifications}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-violet-500/30 bg-violet-500/10 px-3.5 text-xs font-medium text-violet-600 transition-colors hover:bg-violet-500/20 dark:text-violet-400"
+              >
+                <Bell className="size-3.5" />
+                Enable Alerts
+              </button>
+            )}
+            {newVisitsCount > 0 && (
+              <button
+                type="button"
+                onClick={markAllAsSeen}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 text-xs font-medium text-emerald-600 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400"
+              >
+                <CheckCheck className="size-3.5" />
+                Mark {newVisitsCount} Seen
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => loadData(true)}
+              onClick={() => loadData("manual")}
               disabled={refreshing}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-xs font-medium transition-colors hover:bg-accent disabled:opacity-60"
             >
@@ -180,7 +323,7 @@ export default function DashboardPage() {
               {(data?.total ?? 0).toLocaleString("en-US")}
             </p>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              {(data?.dbCount ?? 0).toLocaleString("en-US")} logged in DB
+              {newVisitsCount > 0 ? `${newVisitsCount} new unseen` : "All caught up"}
             </p>
           </div>
 
@@ -206,7 +349,7 @@ export default function DashboardPage() {
               {(data?.mobileCount ?? 0).toLocaleString("en-US")}
             </p>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Phones & handhelds
+              Phones &amp; handhelds
             </p>
           </div>
 
@@ -216,7 +359,9 @@ export default function DashboardPage() {
               <Monitor className="size-4 text-amber-500" />
             </div>
             <p className="mt-2 font-mono text-2xl font-bold tabular-nums sm:text-3xl">
-              {((data?.desktopCount ?? 0) + (data?.tabletCount ?? 0)).toLocaleString("en-US")}
+              {(
+                (data?.desktopCount ?? 0) + (data?.tabletCount ?? 0)
+              ).toLocaleString("en-US")}
             </p>
             <p className="mt-1 text-[11px] text-muted-foreground">
               {data?.desktopCount ?? 0} desktop · {data?.tabletCount ?? 0} tablet
@@ -227,12 +372,40 @@ export default function DashboardPage() {
         {/* Visitor Table */}
         <div className="overflow-hidden rounded-3xl border border-border/80 bg-card/80 shadow-sm">
           <div className="flex flex-col gap-3 border-b border-border/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-            <div>
-              <h2 className="text-base font-semibold">Visitor Log Table</h2>
-              <p className="text-xs text-muted-foreground">
-                Showing {filteredVisits.length.toLocaleString("en-US")} of{" "}
-                {(data?.visits.length ?? 0).toLocaleString("en-US")} latest visits
-              </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <div>
+                <h2 className="text-base font-semibold">Visitor Log Table</h2>
+                <p className="text-xs text-muted-foreground">
+                  Showing {filteredVisits.length.toLocaleString("en-US")} of{" "}
+                  {(data?.visits.length ?? 0).toLocaleString("en-US")} latest visits
+                </p>
+              </div>
+
+              <div className="inline-flex rounded-xl border border-border bg-secondary/50 p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setFilterMode("all")}
+                  className={`rounded-lg px-3 py-1 font-medium transition-colors ${
+                    filterMode === "all"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  All ({data?.visits.length ?? 0})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterMode("new")}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 font-medium transition-colors ${
+                    filterMode === "new"
+                      ? "bg-emerald-500 text-white shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Sparkles className="size-3" />
+                  New ({newVisitsCount})
+                </button>
+              </div>
             </div>
 
             <div className="relative w-full sm:w-72">
@@ -241,7 +414,7 @@ export default function DashboardPage() {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search IP, city, OS, device..."
+                placeholder="Search phone, IP, city, OS..."
                 className="h-9 w-full rounded-xl border border-border bg-background/80 pr-3 pl-9 text-xs outline-none focus:border-violet-500"
               />
             </div>
@@ -251,56 +424,71 @@ export default function DashboardPage() {
           <div className="divide-y divide-border/60 md:hidden">
             {filteredVisits.length === 0 ? (
               <div className="px-4 py-10 text-center text-sm text-muted-foreground">
-                No visitor records found yet.
+                No visitor records found.
               </div>
             ) : (
-              filteredVisits.map((visit) => (
-                <div key={visit.id} className="space-y-2 p-4 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                      {visit.device_type === "Mobile" ? (
-                        <Smartphone className="size-3.5 text-sky-500" />
-                      ) : visit.device_type === "Tablet" ? (
-                        <Tablet className="size-3.5 text-violet-500" />
-                      ) : (
-                        <Monitor className="size-3.5 text-amber-500" />
-                      )}
-                      {visit.device_model || "Unknown"}
-                    </span>
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      #{visit.id}
-                    </span>
+              filteredVisits.map((visit) => {
+                const isNew = visit.id > lastSeenId;
+                return (
+                  <div
+                    key={visit.id}
+                    className={`space-y-2 p-4 text-xs ${
+                      isNew ? "bg-emerald-500/5" : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                        {visit.device_type === "Mobile" ? (
+                          <Smartphone className="size-3.5 text-sky-500" />
+                        ) : visit.device_type === "Tablet" ? (
+                          <Tablet className="size-3.5 text-violet-500" />
+                        ) : (
+                          <Monitor className="size-3.5 text-amber-500" />
+                        )}
+                        {visit.device_model || "Unknown"}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {isNew && (
+                          <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                            NEW
+                          </span>
+                        )}
+                        <span className="font-mono text-[11px] text-muted-foreground">
+                          #{visit.id}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                      <span className="rounded-full border border-border bg-background px-2 py-0.5">
+                        {visit.device_type} · {visit.os} · {visit.browser}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Globe className="size-3 text-emerald-500" />
+                        {visit.city !== "Unknown"
+                          ? `${visit.city}, ${visit.country}`
+                          : visit.country}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+                      <span>{visit.ip}</span>
+                      <span>
+                        {new Date(visit.visited_at).toLocaleString("en-US", {
+                          month: "short",
+                          day: "2-digit",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                    <span className="rounded-full border border-border bg-background px-2 py-0.5">
-                      {visit.device_type} · {visit.os} · {visit.browser}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Globe className="size-3 text-emerald-500" />
-                      {visit.city !== "Unknown"
-                        ? `${visit.city}, ${visit.country}`
-                        : visit.country}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
-                    <span>{visit.ip}</span>
-                    <span>
-                      {new Date(visit.visited_at).toLocaleString("en-US", {
-                        month: "short",
-                        day: "2-digit",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </span>
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
 
           {/* Desktop Table */}
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[820px] text-left text-xs">
+            <table className="w-full min-w-[860px] text-left text-xs">
               <thead className="border-b border-border/70 bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3">#</th>
@@ -321,68 +509,79 @@ export default function DashboardPage() {
                       colSpan={9}
                       className="px-4 py-10 text-center text-sm text-muted-foreground"
                     >
-                      No visitor records found yet.
+                      No visitor records found.
                     </td>
                   </tr>
                 ) : (
-                  filteredVisits.map((visit) => (
-                    <tr
-                      key={visit.id}
-                      className="transition-colors hover:bg-muted/30"
-                    >
-                      <td className="px-4 py-3 font-mono text-muted-foreground">
-                        #{visit.id}
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap font-mono">
-                        {new Date(visit.visited_at).toLocaleString("en-US", {
-                          month: "short",
-                          day: "2-digit",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          second: "2-digit",
-                        })}
-                      </td>
-                      <td className="px-4 py-3 font-semibold text-foreground">
-                        {visit.device_model || "Unknown"}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 font-medium">
-                          {visit.device_type === "Mobile" ? (
-                            <Smartphone className="size-3 text-sky-500" />
-                          ) : visit.device_type === "Tablet" ? (
-                            <Tablet className="size-3 text-violet-500" />
-                          ) : (
-                            <Monitor className="size-3 text-amber-500" />
-                          )}
-                          {visit.device_type} · {visit.os}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 font-medium">{visit.browser}</td>
-                      <td className="px-4 py-3 font-semibold text-foreground">
-                        {visit.device_model || "Unknown"}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Globe className="size-3 text-emerald-500" />
-                          {visit.city !== "Unknown"
-                            ? `${visit.city}, ${visit.country}`
-                            : visit.country}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 font-mono text-muted-foreground">
-                        {visit.ip}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-muted-foreground">
-                        {visit.screen} · {visit.language}
-                      </td>
-                      <td
-                        className="max-w-[180px] truncate px-4 py-3 text-muted-foreground"
-                        title={visit.referrer}
+                  filteredVisits.map((visit) => {
+                    const isNew = visit.id > lastSeenId;
+                    return (
+                      <tr
+                        key={visit.id}
+                        className={`transition-colors hover:bg-muted/30 ${
+                          isNew ? "bg-emerald-500/5" : ""
+                        }`}
                       >
-                        {visit.referrer}
-                      </td>
-                    </tr>
-                  ))
+                        <td className="px-4 py-3 font-mono text-muted-foreground">
+                          <div className="flex items-center gap-1.5">
+                            <span>#{visit.id}</span>
+                            {isNew && (
+                              <span className="rounded-full bg-emerald-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                                NEW
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap font-mono">
+                          {new Date(visit.visited_at).toLocaleString("en-US", {
+                            month: "short",
+                            day: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            second: "2-digit",
+                          })}
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-foreground">
+                          {visit.device_model || "Unknown"}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-0.5 font-medium">
+                            {visit.device_type === "Mobile" ? (
+                              <Smartphone className="size-3 text-sky-500" />
+                            ) : visit.device_type === "Tablet" ? (
+                              <Tablet className="size-3 text-violet-500" />
+                            ) : (
+                              <Monitor className="size-3 text-amber-500" />
+                            )}
+                            {visit.device_type} · {visit.os}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-medium">
+                          {visit.browser}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Globe className="size-3 text-emerald-500" />
+                            {visit.city !== "Unknown"
+                              ? `${visit.city}, ${visit.country}`
+                              : visit.country}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-muted-foreground">
+                          {visit.ip}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-muted-foreground">
+                          {visit.screen} · {visit.language}
+                        </td>
+                        <td
+                          className="max-w-[180px] truncate px-4 py-3 text-muted-foreground"
+                          title={visit.referrer}
+                        >
+                          {visit.referrer}
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
