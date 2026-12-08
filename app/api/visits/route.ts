@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
       "Unknown";
     const path = body.path?.slice(0, 120) || "/";
 
-    await sql`
+    const inserted = await sql`
       INSERT INTO portfolio_visits (
         ip, country, city, latitude, longitude, device_type, device_model, os, browser,
         user_agent, referrer, screen, language, path
@@ -126,13 +126,16 @@ export async function POST(request: NextRequest) {
         ${ip}, ${country}, ${city}, ${latitude}, ${longitude}, ${deviceType}, ${deviceModel}, ${os}, ${browser},
         ${userAgent.slice(0, 300)}, ${referrer.slice(0, 200)}, ${screen}, ${language}, ${path}
       )
+      RETURNING id
     `;
 
+    const visitId = Number(inserted[0]?.id ?? 0);
     const rows = await sql`SELECT COUNT(*)::int AS total FROM portfolio_visits`;
     const dbCount = Number(rows[0]?.total ?? 0);
 
     return NextResponse.json({
       ok: true,
+      id: visitId,
       count: BASE_VIEWS + dbCount,
     });
   } catch (error) {
@@ -141,6 +144,44 @@ export async function POST(request: NextRequest) {
       { ok: false, error: "Failed to record visit" },
       { status: 500 }
     );
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const body = (await request.json()) as {
+      id?: number;
+      latitude?: number;
+      longitude?: number;
+    };
+
+    const id = Number(body.id);
+    const lat = Number(body.latitude);
+    const lng = Number(body.longitude);
+
+    if (
+      !Number.isInteger(id) ||
+      id <= 0 ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      return NextResponse.json({ ok: false }, { status: 400 });
+    }
+
+    const sql = await ensureVisitsTable();
+    await sql`
+      UPDATE portfolio_visits
+      SET latitude = ${lat.toFixed(6)}, longitude = ${lng.toFixed(6)}
+      WHERE id = ${id}
+    `;
+
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 500 });
   }
 }
 
