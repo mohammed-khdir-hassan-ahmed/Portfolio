@@ -180,7 +180,9 @@ export function GrainMass({
         ctx.fillRect(px, py, p.size, p.size);
       }
 
-      animationFrameId = window.requestAnimationFrame(render);
+      if (window.innerWidth >= 768 && !prefersReduced) {
+        animationFrameId = window.requestAnimationFrame(render);
+      }
     };
 
     animationFrameId = window.requestAnimationFrame(render);

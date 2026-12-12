@@ -35,7 +35,7 @@ import { TechLogoLoop } from "@/components/tech-logo-loop";
 import AnimatedTestimonialsDemo from "@/components/animated-testimonials-demo";
 import { CvSection } from "@/components/cv-section";
 import TechText from "@/components/TechText";
-import Lanyard from "@/components/Lanyard";
+import { ResponsiveLanyard } from "@/components/responsive-lanyard";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -148,23 +148,7 @@ export default function Home() {
 
           {/* Full-width Desktop 3D Lanyard Overlay — drag freely anywhere across the Hero */}
           <div className="pointer-events-none absolute inset-0 z-20 hidden lg:block">
-            <Lanyard
-              frontImage="/image/lanyard-card.jpg"
-              backImage="/image/logo.png"
-              backLines={["07719776307", "07510278487"]}
-              backTelegram="@hamasha027"
-              imageFit="cover"
-              finish="glossy"
-              metal="silver"
-              strapColor="#111111"
-              cardColor="#ffffff"
-              anchor="right"
-              cornerRadius={0.35}
-              size={0.56}
-              strapLength={0.42}
-              interactive
-              intro
-            />
+            <ResponsiveLanyard variant="desktop" />
           </div>
 
           <div className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-4 sm:px-6 sm:pb-28 sm:pt-20 lg:px-8">
@@ -270,24 +254,7 @@ export default function Home() {
 
               {/* Full-width Mobile 3D Lanyard — tall playground so pulling down never clips */}
               <div className="pointer-events-none relative z-20 -mx-4 -mt-8 -mb-[440px] h-[860px] w-screen sm:-mx-6 lg:hidden">
-                <Lanyard
-                  frontImage="/image/lanyard-card.jpg"
-                  backImage="/image/logo.png"
-                  backLines={["07719776307", "07510278487"]}
-                  backTelegram="@hamasha027"
-                  imageFit="cover"
-                  finish="glossy"
-                  metal="silver"
-                  strapColor="#111111"
-                  cardColor="#ffffff"
-                  anchor="center"
-                  cornerRadius={0.35}
-                  size={0.34}
-                  strapLength={0}
-                  elasticity={0.3}
-                  interactive
-                  intro
-                />
+                <ResponsiveLanyard variant="mobile" />
               </div>
             </div>
           </div>
