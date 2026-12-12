@@ -7,21 +7,21 @@ import GlowCursor from "@/components/GlowCursor";
 export function ThemeGlowCursor() {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
-  const [isDesktop, setIsDesktop] = React.useState(false);
+  const [isMobile, setIsMobile] = React.useState(false);
 
   React.useEffect(() => {
     setMounted(true);
     const check = () =>
-      setIsDesktop(
-        window.innerWidth >= 1024 &&
-          !window.matchMedia("(pointer: coarse)").matches
+      setIsMobile(
+        window.innerWidth < 1024 ||
+          window.matchMedia("(pointer: coarse)").matches
       );
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  if (!mounted || !isDesktop) return null;
+  if (!mounted) return null;
 
   const cursorTheme = resolvedTheme === "light" ? "light" : "dark";
 
@@ -36,7 +36,7 @@ export function ThemeGlowCursor() {
         glow={1.2}
         clickBurst
         theme={cursorTheme}
-        quality="medium"
+        quality={isMobile ? "low" : "medium"}
       />
     </div>
   );
